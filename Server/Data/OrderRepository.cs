@@ -8,8 +8,6 @@ namespace Server.Data
 {
     public class OrderRepository
     {
-        // Lấy danh sách đơn hàng để hiển thị lên bảng của quán
-        // (Lưu ý: Khi có file .sql của nhóm, chỉ cần đối chiếu lại tên cột trong câu SELECT này)
         public async Task<DataTable> GetAllOrdersAsync()
         {
             var table = new DataTable();
@@ -26,12 +24,10 @@ namespace Server.Data
             }
             catch
             {
-                // Trả về bảng rỗng nếu chưa có DB hoặc lỗi kết nối
             }
             return table;
         }
 
-        // Cập nhật trạng thái đơn hàng (cột Status lưu số nguyên từ enum OrderStatus)
         public async Task<bool> UpdateOrderStatusAsync(Guid orderId, OrderStatus newStatus)
         {
             try

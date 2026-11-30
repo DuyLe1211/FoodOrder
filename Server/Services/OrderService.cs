@@ -20,7 +20,6 @@ namespace Server.Services
             return await _orderRepository.GetAllOrdersAsync();
         }
 
-        // Kiểm tra điều kiện hợp lệ rồi mới gọi Repository cập nhật cột Status
         public async Task<(bool Success, string Message)> ChangeOrderStatusAsync(
             Guid orderId, OrderStatus currentStatus, OrderStatus newStatus)
         {

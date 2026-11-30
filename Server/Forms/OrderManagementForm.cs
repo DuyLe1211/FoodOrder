@@ -91,7 +91,6 @@ namespace Server.Forms
             string maDonText = txtMaDon.Text.Trim();
             OrderStatus trangThaiHienTai = ChuyenChuSangTrangThai(txtTrangThaiDon.Text);
 
-            // Nếu là mã Guid thật từ SQL Server thì gọi OrderService để cập nhật cột Status
             if (Guid.TryParse(maDonText, out Guid orderId))
             {
                 var result = await _orderService.ChangeOrderStatusAsync(orderId, trangThaiHienTai, trangThaiMoi);
@@ -224,7 +223,7 @@ namespace Server.Forms
             }
             else
             {
-                // Dữ liệu mẫu hiển thị tạm khi chưa có database trên máy
+                // Dữ liệu mẫu tạm
                 dgvDonHang.Rows.Add("DH01", "Nguyễn Văn A (KH01)", "2x Cà phê sữa đá\r\n1x Bánh mì ốp la", ChuyenTrangThaiSangChu(OrderStatus.Pending));
                 dgvDonHang.Rows.Add("DH02", "Trần Thị B (KH02)", "1x Trà đào cam sả", ChuyenTrangThaiSangChu(OrderStatus.Confirmed));
             }
