@@ -40,5 +40,11 @@ namespace Server.Forms
             }
             lvReceivedPacket.Items.Add(item);
         }
+
+        private void btnOpenAdmin_Click(object sender, EventArgs e)
+        {
+            OrderManagementForm adminForm = new OrderManagementForm();
+            adminForm.Show();
+        }
     }
 }
