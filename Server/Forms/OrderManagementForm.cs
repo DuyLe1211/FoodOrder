@@ -1,28 +1,27 @@
+using Server.Services;
+using Shared.Models;
 using System;
-using System.Threading;
+using System.Data;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Server.Forms
 {
     public partial class OrderManagementForm : Form
     {
-        private volatile bool _isListening = true;
-        private Thread _socketThread;
+        private readonly OrderService _orderService;
 
         public OrderManagementForm()
         {
             InitializeComponent();
+            _orderService = new OrderService();
         }
 
-        private void FormGiaoDienAdmin_Load(object sender, EventArgs e)
+        private async void FormGiaoDienAdmin_Load(object sender, EventArgs e)
         {
             KhoiTaoCauTrucBang();
-            TaiDanhSachDonHangTuDB();
+            await TaiDanhSachDonHangTuDBAsync();
             TaiDanhSachMonAnTuDB();
-
-            _socketThread = new Thread(LangNgheDonHangTuSocket);
-            _socketThread.IsBackground = true;
-            _socketThread.Start();
         }
 
         private void KhoiTaoCauTrucBang()
@@ -47,31 +46,16 @@ namespace Server.Forms
             btnTuChoi.Enabled = false;
         }
 
-        // XÁC NHẬN ĐƠN HÀNG
-        private void LangNgheDonHangTuSocket()
-        {
-            while (_isListening)
-            {
-                try
-                {
-                    Thread.Sleep(500);
-                }
-                catch
-                {
-                    if (!_isListening) break;
-                }
-            }
-        }
-
-        public void NhanDonHangMoiRealTime(string maDon, string khachHang, string dsMon, string trangThai)
+        // Hàm để luồng mạng (Server/Network) gọi khi có đơn mới từ Client gửi lên
+        public void NhanDonHangMoiRealTime(string maDon, string khachHang, string dsMon, OrderStatus status = OrderStatus.Pending)
         {
             if (this.InvokeRequired)
             {
-                this.Invoke(new Action(() => NhanDonHangMoiRealTime(maDon, khachHang, dsMon, trangThai)));
+                this.BeginInvoke(new Action(() => NhanDonHangMoiRealTime(maDon, khachHang, dsMon, status)));
                 return;
             }
 
-            dgvDonHang.Rows.Insert(0, maDon, khachHang, dsMon, trangThai);
+            dgvDonHang.Rows.Insert(0, maDon, khachHang, dsMon, ChuyenTrangThaiSangChu(status));
         }
 
         private void dgvDonHang_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -85,37 +69,51 @@ namespace Server.Forms
             string trangThai = row.Cells["TrangThai"].Value?.ToString();
             txtTrangThaiDon.Text = trangThai;
 
-            bool dangChoXuLy = (trangThai == "Đang chờ");
+            bool dangChoXuLy = (trangThai == ChuyenTrangThaiSangChu(OrderStatus.Pending));
             btnXacNhan.Enabled = dangChoXuLy;
             btnTuChoi.Enabled = dangChoXuLy;
         }
 
-        private void btnXacNhan_Click(object sender, EventArgs e)
+        private async void btnXacNhan_Click(object sender, EventArgs e)
         {
-            XuLyTrangThaiDon("Đã xác nhận");
+            await XuLyTrangThaiDonAsync(OrderStatus.Confirmed);
         }
 
-        private void btnTuChoi_Click(object sender, EventArgs e)
+        private async void btnTuChoi_Click(object sender, EventArgs e)
         {
-            XuLyTrangThaiDon("Từ chối");
+            await XuLyTrangThaiDonAsync(OrderStatus.Cancelled);
         }
 
-        private void XuLyTrangThaiDon(string trangThaiMoi)
+        private async Task XuLyTrangThaiDonAsync(OrderStatus trangThaiMoi)
         {
             if (string.IsNullOrEmpty(txtMaDon.Text)) return;
 
-            string maDon = txtMaDon.Text;
+            string maDonText = txtMaDon.Text.Trim();
+            OrderStatus trangThaiHienTai = ChuyenChuSangTrangThai(txtTrangThaiDon.Text);
 
-            txtTrangThaiDon.Text = trangThaiMoi;
+            // Nếu là mã Guid thật từ SQL Server thì gọi OrderService để cập nhật cột Status
+            if (Guid.TryParse(maDonText, out Guid orderId))
+            {
+                var result = await _orderService.ChangeOrderStatusAsync(orderId, trangThaiHienTai, trangThaiMoi);
+                if (!result.Success)
+                {
+                    MessageBox.Show(result.Message, "Lỗi cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            string tenTrangThaiMoi = ChuyenTrangThaiSangChu(trangThaiMoi);
+            txtTrangThaiDon.Text = tenTrangThaiMoi;
+
             if (dgvDonHang.CurrentRow != null)
             {
-                dgvDonHang.CurrentRow.Cells["TrangThai"].Value = trangThaiMoi;
+                dgvDonHang.CurrentRow.Cells["TrangThai"].Value = tenTrangThaiMoi;
             }
 
             btnXacNhan.Enabled = false;
             btnTuChoi.Enabled = false;
 
-            MessageBox.Show($"Đơn hàng {maDon} đã chuyển sang trạng thái: {trangThaiMoi}",
+            MessageBox.Show($"Đơn hàng {maDonText} đã chuyển sang trạng thái: {tenTrangThaiMoi}",
                             "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -154,7 +152,6 @@ namespace Server.Forms
             }
 
             string trangThai = cboTrangThaiMon.SelectedItem?.ToString() ?? "Còn hàng";
-            string maMon = dgvMonAn.CurrentRow.Cells["MaMon"].Value?.ToString();
 
             dgvMonAn.CurrentRow.Cells["TenMon"].Value = tenMon;
             dgvMonAn.CurrentRow.Cells["GiaTien"].Value = giaTien;
@@ -162,7 +159,6 @@ namespace Server.Forms
 
             MessageBox.Show("Đã lưu thông tin món thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-
 
         private void btnThemMon_Click(object sender, EventArgs e)
         {
@@ -182,9 +178,7 @@ namespace Server.Forms
             }
 
             string trangThai = cboTrangThaiMon.SelectedItem?.ToString() ?? "Còn hàng";
-
             string maMonMoi = "M" + (dgvMonAn.Rows.Count + 1).ToString("D2");
-
 
             dgvMonAn.Rows.Add(maMonMoi, tenMon, giaTien, trangThai);
 
@@ -207,24 +201,33 @@ namespace Server.Forms
 
             if (xacNhan == DialogResult.Yes)
             {
-                _isListening = false;
-
                 this.Close();
             }
         }
 
-       
-
-
-
-
-
-
-
-        private void TaiDanhSachDonHangTuDB()
+        private async Task TaiDanhSachDonHangTuDBAsync()
         {
-            dgvDonHang.Rows.Add("DH01", "Nguyễn Văn A (KH01)", "2x Cà phê sữa đá\r\n1x Bánh mì ốp la", "Đang chờ");
-            dgvDonHang.Rows.Add("DH02", "Trần Thị B (KH02)", "1x Trà đào cam sả", "Đã xác nhận");
+            DataTable dt = await _orderService.GetAllOrdersAsync();
+
+            if (dt.Rows.Count > 0)
+            {
+                dgvDonHang.Rows.Clear();
+                foreach (DataRow row in dt.Rows)
+                {
+                    string maDon = row["Id"].ToString();
+                    string khachHang = dt.Columns.Contains("ReceiverName") ? row["ReceiverName"].ToString() : "Khách hàng";
+                    string dsMon = dt.Columns.Contains("Note") ? row["Note"].ToString() : "";
+                    int statusVal = dt.Columns.Contains("Status") ? Convert.ToInt32(row["Status"]) : 0;
+
+                    dgvDonHang.Rows.Add(maDon, khachHang, dsMon, ChuyenTrangThaiSangChu((OrderStatus)statusVal));
+                }
+            }
+            else
+            {
+                // Dữ liệu mẫu hiển thị tạm khi chưa có database trên máy
+                dgvDonHang.Rows.Add("DH01", "Nguyễn Văn A (KH01)", "2x Cà phê sữa đá\r\n1x Bánh mì ốp la", ChuyenTrangThaiSangChu(OrderStatus.Pending));
+                dgvDonHang.Rows.Add("DH02", "Trần Thị B (KH02)", "1x Trà đào cam sả", ChuyenTrangThaiSangChu(OrderStatus.Confirmed));
+            }
         }
 
         private void TaiDanhSachMonAnTuDB()
@@ -234,6 +237,24 @@ namespace Server.Forms
             dgvMonAn.Rows.Add("M03", "Trà đào cam sả", 35000, "Hết hàng");
         }
 
-        
+        private string ChuyenTrangThaiSangChu(OrderStatus status) => status switch
+        {
+            OrderStatus.Pending => "Đang chờ",
+            OrderStatus.Confirmed => "Đã xác nhận",
+            OrderStatus.Delivering => "Đang giao",
+            OrderStatus.Completed => "Hoàn thành",
+            OrderStatus.Cancelled => "Từ chối",
+            _ => "Không xác định"
+        };
+
+        private OrderStatus ChuyenChuSangTrangThai(string text) => text switch
+        {
+            "Đang chờ" => OrderStatus.Pending,
+            "Đã xác nhận" => OrderStatus.Confirmed,
+            "Đang giao" => OrderStatus.Delivering,
+            "Hoàn thành" => OrderStatus.Completed,
+            "Từ chối" => OrderStatus.Cancelled,
+            _ => OrderStatus.Pending
+        };
     }
 }
