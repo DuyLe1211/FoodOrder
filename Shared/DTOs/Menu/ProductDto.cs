@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Shared.DTOs.Menu
 {
-    internal class ProductDto
+    public class ProductDto
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
