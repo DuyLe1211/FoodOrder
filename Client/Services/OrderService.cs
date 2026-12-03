@@ -1,0 +1,46 @@
+﻿using System;
+using System.Threading.Tasks;
+using Client.Network;
+using Shared.DTOs.Orders;
+using Shared.Protocol;
+
+namespace Client.Services
+{
+    public class OrderService
+    {
+        private readonly ClientSocket _clientSocket;
+
+        public OrderService(ClientSocket clientSocket)
+        {
+            _clientSocket = clientSocket;
+        }
+
+        public async Task<GetOrdersResponsePayload?> GetMyOrdersAsync()
+        {
+            var payload = new GetOrdersRequestPayload();
+            var request = Packet.Pack(MessageType.C2S_GetOrdersRequest, payload);
+            var stream = _clientSocket.GetStream();
+            if (stream == null) return null;
+
+            var tcs = new TaskCompletionSource<Packet>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+            var type = MessageType.S2C_GetOrdersResponse;
+            if (!_clientSocket.Pending.TryAdd(type, tcs)) return null;
+
+            try
+            {
+                if (!await PacketStream.WriteAsync(stream, request)) return null;
+                var packet = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                return Packet.Unpack<GetOrdersResponsePayload>(packet.BodyBytes!);
+            }
+            catch (TimeoutException)
+            {
+                return null;
+            }
+            finally
+            {
+                _clientSocket.Pending.TryRemove(type, out _);
+            }
+        }
+    }
+}
