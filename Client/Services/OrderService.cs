@@ -24,8 +24,8 @@ namespace Client.Services
 
             var tcs = new TaskCompletionSource<Packet>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
-            var type = MessageType.S2C_GetOrdersResponse;
-            if (!_clientSocket.Pending.TryAdd(type, tcs)) return null;
+            var responseType = MessageType.S2C_GetOrdersResponse;
+            if (!_clientSocket.Pending.TryAdd(responseType, tcs)) return null;
 
             try
             {
@@ -39,7 +39,68 @@ namespace Client.Services
             }
             finally
             {
-                _clientSocket.Pending.TryRemove(type, out _);
+                _clientSocket.Pending.TryRemove(responseType, out _);
+            }
+        }
+
+        public async Task<CreateOrderResponsePayload?> CreateOrderAsync(CreateOrderRequestPayload payload)
+        {
+            var request = Packet.Pack(MessageType.C2S_CreateOrderRequest, payload);
+            var stream = _clientSocket.GetStream();
+            if (stream == null) return null;
+
+            var tcs = new TaskCompletionSource<Packet>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var responseType = MessageType.S2C_CreateOrderResponse;
+
+            if (!_clientSocket.Pending.TryAdd(responseType, tcs))
+                return null;
+
+            try
+            {
+                if (!await PacketStream.WriteAsync(stream, request))
+                    return null;
+
+                var packet = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                return Packet.Unpack<CreateOrderResponsePayload>(packet.BodyBytes!);
+            }
+            catch (TimeoutException)
+            {
+                return null;
+            }
+            finally
+            {
+                _clientSocket.Pending.TryRemove(responseType, out _);
+            }
+        }
+
+        public async Task<GetOrderDetailResponsePayload?> GetOrderDetailAsync(Guid orderId)
+        {
+            var payload = new GetOrderDetailRequestPayload { OrderId = orderId };
+            var request = Packet.Pack(MessageType.C2S_GetOrderDetailRequest, payload);
+            var stream = _clientSocket.GetStream();
+            if (stream == null) return null;
+
+            var tcs = new TaskCompletionSource<Packet>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var responseType = MessageType.S2C_GetOrderDetailResponse;
+
+            if (!_clientSocket.Pending.TryAdd(responseType, tcs))
+                return null;
+
+            try
+            {
+                if (!await PacketStream.WriteAsync(stream, request))
+                    return null;
+
+                var packet = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                return Packet.Unpack<GetOrderDetailResponsePayload>(packet.BodyBytes!);
+            }
+            catch (TimeoutException)
+            {
+                return null;
+            }
+            finally
+            {
+                _clientSocket.Pending.TryRemove(responseType, out _);
             }
         }
     }
