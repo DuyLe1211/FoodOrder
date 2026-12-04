@@ -16,9 +16,7 @@ namespace Client
             _ = clientSocket.ConnectAsync();
 
             ApplicationConfiguration.Initialize();
-            //Application.Run(new LogInForm(authService, clientSocket));
-            Application.Run(new Client.Forms.OrderDetailForm());
-
+            Application.Run(new LogInForm(authService, clientSocket));
         }
     }
 }

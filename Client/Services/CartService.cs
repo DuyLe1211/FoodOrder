@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Shared.DTOs.Menu;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Shared.DTOs.Orders;
@@ -54,7 +55,7 @@ namespace Client.Services
         }
 
         public bool RemoveItem(Guid productId)
-        {
+            {
             var item = _items.FirstOrDefault(x => x.ProductId == productId);
             if (item == null) return false;
 
