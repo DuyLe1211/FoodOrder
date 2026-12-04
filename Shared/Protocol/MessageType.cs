@@ -7,7 +7,9 @@ namespace Shared.Protocol
     public enum MessageType : short
     {
         C2S_LoginRequest = 1001,
+        C2S_RegisterRequest = 1002,
         S2C_LoginResponse = 2001,
+        S2C_RegisterResponse = 2002,
 
         // Menu----------------------------------------
         C2S_GetMenuRequest = 1101,

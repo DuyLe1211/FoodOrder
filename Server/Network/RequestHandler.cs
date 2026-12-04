@@ -23,6 +23,9 @@ namespace Server.Network
                 case MessageType.C2S_LoginRequest:
                     await _authService.LogInAsync(stream, packet);
                     break;
+                case MessageType.C2S_RegisterRequest:
+                    await _authService.RegisterAsync(stream, packet);
+                    break;
             }
         }
     }
