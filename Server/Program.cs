@@ -13,7 +13,9 @@ namespace Server
         static void Main()
         {
             var authService = new AuthService();
-            var handler = new RequestHandler(authService);
+            var orderRepository = new Server.Data.OrderRepository();
+            var orderService = new Server.Services.OrderService(orderRepository);
+            var handler = new RequestHandler(authService, orderService);
             var server = new ServerListener("127.0.0.1", 8080, handler);
 
             var _cts = new CancellationTokenSource();
