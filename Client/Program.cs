@@ -1,3 +1,4 @@
+using Client.Forms;
 using Client.Network;
 using Client.Services;
 
@@ -16,8 +17,7 @@ namespace Client
             _ = clientSocket.ConnectAsync();
 
             ApplicationConfiguration.Initialize();
-            Application.Run(new LogInForm(authService, clientSocket));
-            
+            Application.Run(new RegisterForm(clientSocket, authService));
         }
     }
 }

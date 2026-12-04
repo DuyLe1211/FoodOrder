@@ -19,7 +19,7 @@ namespace Server.Data
                 using var connection = DbConnectionFactory.GetConnection();
                 await connection.OpenAsync();
 
-                using var command = new SqlCommand("SELECT PasswordHashed FROM Users WHERE PhoneNumber = @phoneNumber", connection);
+                using var command = new SqlCommand("SELECT Name, Email, PasswordHashed, Salt, Role FROM Users WHERE PhoneNumber = @phoneNumber", connection);
 
                 command.Parameters.AddWithValue("@phoneNumber", phoneNumber);
 
@@ -27,7 +27,11 @@ namespace Server.Data
 
                 if (await reader.ReadAsync()) return new User
                 {
-                    PasswordHashed = reader.GetString(0)
+                    Name = reader.GetString(0),
+                    Email = reader.GetString(1),
+                    PasswordHashed = reader.GetString(2),
+                    Salt = reader.GetString(3),
+                    Role = reader.GetInt32(4)
                 };
 
                 return null;
@@ -35,6 +39,32 @@ namespace Server.Data
             catch
             {
                 return null;
+            }
+        }
+
+        public async Task<bool> InsertNewCustomer(string phoneNumber, string passwordHashed, string salt, string name, string email)
+        {
+            try
+            {
+                using var connection = DbConnectionFactory.GetConnection();
+                await connection.OpenAsync();
+
+                using var command = new SqlCommand("INSERT INTO Users (Name, PhoneNumber, Email, PasswordHashed, Salt, Role) VALUES (@name, @phoneNumber, @email, @passwordHashed, @salt, 1)", connection);
+
+                command.Parameters.AddWithValue("@phoneNumber", phoneNumber);
+                command.Parameters.AddWithValue("@passwordHashed", passwordHashed);
+                command.Parameters.AddWithValue("@salt", salt);
+                command.Parameters.AddWithValue("@name", name);
+                command.Parameters.AddWithValue("@email", email);
+
+                var rows = await command.ExecuteNonQueryAsync();
+
+                if (rows == 0) return false;
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
     }
