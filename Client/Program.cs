@@ -17,6 +17,7 @@ namespace Client
 
             ApplicationConfiguration.Initialize();
             Application.Run(new LogInForm(authService, clientSocket));
+            
         }
     }
 }

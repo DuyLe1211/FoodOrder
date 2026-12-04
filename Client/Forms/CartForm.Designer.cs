@@ -59,18 +59,20 @@ namespace Client.Forms
             txtNote = new ModernInputBox();
             pnlRightSpacer = new Panel();
             pnlSummaryCard = new RoundedPanel();
-            tblSummaryCard = new BufferedTableLayoutPanel();
             tblSummaryHeader = new BufferedTableLayoutPanel();
             pnlSummaryAccentBar = new RoundedPanel();
             lblSummaryTitle = new Label();
             pnlDeliveryTip = new RoundedPanel();
             lblDeliveryTip = new Label();
-            tblBreakdown = new BufferedTableLayoutPanel();
+            pnlSubTotalRow = new Panel();
             lblSubTotalTitle = new Label();
             lblSubTotalValue = new Label();
+            pnlShipRow = new Panel();
             lblShipTitle = new Label();
             lblShipValue = new Label();
+            pnlSummaryDividerWrap = new Panel();
             pnlSummaryDivider = new Panel();
+            pnlGrandTotalRow = new Panel();
             lblGrandTotalTitle = new Label();
             lblGrandTotalValue = new Label();
             btnCheckout = new RoundedButton();
@@ -91,10 +93,12 @@ namespace Client.Forms
             tblShippingHeader.SuspendLayout();
             tblShipping.SuspendLayout();
             pnlSummaryCard.SuspendLayout();
-            tblSummaryCard.SuspendLayout();
             tblSummaryHeader.SuspendLayout();
             pnlDeliveryTip.SuspendLayout();
-            tblBreakdown.SuspendLayout();
+            pnlSubTotalRow.SuspendLayout();
+            pnlShipRow.SuspendLayout();
+            pnlSummaryDividerWrap.SuspendLayout();
+            pnlGrandTotalRow.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -756,39 +760,24 @@ namespace Client.Forms
             pnlSummaryCard.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pnlSummaryCard.BackColor = Color.White;
             pnlSummaryCard.BorderColor = Color.FromArgb(228, 221, 211);
-            pnlSummaryCard.Controls.Add(tblSummaryCard);
+            pnlSummaryCard.BorderThickness = 1F;
+            pnlSummaryCard.CardBackColor = Color.White;
+            pnlSummaryCard.Controls.Add(btnCheckout);
+            pnlSummaryCard.Controls.Add(pnlGrandTotalRow);
+            pnlSummaryCard.Controls.Add(pnlSummaryDividerWrap);
+            pnlSummaryCard.Controls.Add(pnlShipRow);
+            pnlSummaryCard.Controls.Add(pnlSubTotalRow);
+            pnlSummaryCard.Controls.Add(pnlDeliveryTip);
+            pnlSummaryCard.Controls.Add(tblSummaryHeader);
             pnlSummaryCard.CornerRadius = 16;
             pnlSummaryCard.Dock = DockStyle.Bottom;
+            pnlSummaryCard.DrawShadow = false;
             pnlSummaryCard.Location = new Point(0, 420);
             pnlSummaryCard.Margin = new Padding(0);
             pnlSummaryCard.Name = "pnlSummaryCard";
-            pnlSummaryCard.Padding = new Padding(23, 20, 23, 23);
-            pnlSummaryCard.ShadowColor = Color.FromArgb(18, 15, 46, 46);
-            pnlSummaryCard.Size = new Size(519, 356);
+            pnlSummaryCard.Padding = new Padding(22, 18, 22, 20);
+            pnlSummaryCard.Size = new Size(519, 340);
             pnlSummaryCard.TabIndex = 2;
-            // 
-            // tblSummaryCard
-            // 
-            tblSummaryCard.AutoSize = true;
-            tblSummaryCard.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            tblSummaryCard.BackColor = Color.White;
-            tblSummaryCard.ColumnCount = 1;
-            tblSummaryCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tblSummaryCard.Controls.Add(tblSummaryHeader, 0, 0);
-            tblSummaryCard.Controls.Add(pnlDeliveryTip, 0, 1);
-            tblSummaryCard.Controls.Add(tblBreakdown, 0, 2);
-            tblSummaryCard.Controls.Add(btnCheckout, 0, 3);
-            tblSummaryCard.Dock = DockStyle.Top;
-            tblSummaryCard.Location = new Point(23, 20);
-            tblSummaryCard.Margin = new Padding(0);
-            tblSummaryCard.Name = "tblSummaryCard";
-            tblSummaryCard.RowCount = 4;
-            tblSummaryCard.RowStyles.Add(new RowStyle());
-            tblSummaryCard.RowStyles.Add(new RowStyle());
-            tblSummaryCard.RowStyles.Add(new RowStyle());
-            tblSummaryCard.RowStyles.Add(new RowStyle());
-            tblSummaryCard.Size = new Size(473, 469);
-            tblSummaryCard.TabIndex = 0;
             // 
             // tblSummaryHeader
             // 
@@ -800,13 +789,14 @@ namespace Client.Forms
             tblSummaryHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tblSummaryHeader.Controls.Add(pnlSummaryAccentBar, 0, 0);
             tblSummaryHeader.Controls.Add(lblSummaryTitle, 1, 0);
-            tblSummaryHeader.Dock = DockStyle.Fill;
-            tblSummaryHeader.Location = new Point(0, 0);
-            tblSummaryHeader.Margin = new Padding(0, 0, 0, 13);
+            tblSummaryHeader.Dock = DockStyle.Top;
+            tblSummaryHeader.Location = new Point(22, 18);
+            tblSummaryHeader.Margin = new Padding(0);
             tblSummaryHeader.Name = "tblSummaryHeader";
+            tblSummaryHeader.Padding = new Padding(0, 0, 0, 12);
             tblSummaryHeader.RowCount = 1;
             tblSummaryHeader.RowStyles.Add(new RowStyle());
-            tblSummaryHeader.Size = new Size(473, 33);
+            tblSummaryHeader.Size = new Size(473, 45);
             tblSummaryHeader.TabIndex = 0;
             // 
             // pnlSummaryAccentBar
@@ -847,9 +837,9 @@ namespace Client.Forms
             pnlDeliveryTip.CardBackColor = Color.FromArgb(247, 243, 236);
             pnlDeliveryTip.Controls.Add(lblDeliveryTip);
             pnlDeliveryTip.CornerRadius = 10;
-            pnlDeliveryTip.Dock = DockStyle.Fill;
-            pnlDeliveryTip.Location = new Point(0, 46);
-            pnlDeliveryTip.Margin = new Padding(0, 0, 0, 13);
+            pnlDeliveryTip.Dock = DockStyle.Top;
+            pnlDeliveryTip.Location = new Point(22, 63);
+            pnlDeliveryTip.Margin = new Padding(0);
             pnlDeliveryTip.Name = "pnlDeliveryTip";
             pnlDeliveryTip.Padding = new Padding(14, 10, 14, 10);
             pnlDeliveryTip.ShadowColor = Color.FromArgb(18, 15, 46, 46);
@@ -870,123 +860,139 @@ namespace Client.Forms
             lblDeliveryTip.TabIndex = 0;
             lblDeliveryTip.Text = "Giao hàng tiêu chuẩn • Phí 30.000 đ";
             // 
-            // tblBreakdown
+            // pnlSubTotalRow
             // 
-            tblBreakdown.AutoSize = true;
-            tblBreakdown.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            tblBreakdown.BackColor = Color.White;
-            tblBreakdown.ColumnCount = 2;
-            tblBreakdown.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
-            tblBreakdown.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-            tblBreakdown.Controls.Add(lblSubTotalTitle, 0, 0);
-            tblBreakdown.Controls.Add(lblSubTotalValue, 1, 0);
-            tblBreakdown.Controls.Add(lblShipTitle, 0, 1);
-            tblBreakdown.Controls.Add(lblShipValue, 1, 1);
-            tblBreakdown.Controls.Add(pnlSummaryDivider, 0, 2);
-            tblBreakdown.Controls.Add(lblGrandTotalTitle, 0, 3);
-            tblBreakdown.Controls.Add(lblGrandTotalValue, 1, 3);
-            tblBreakdown.Dock = DockStyle.Top;
-            tblBreakdown.Location = new Point(0, 102);
-            tblBreakdown.Margin = new Padding(0, 0, 0, 17);
-            tblBreakdown.Name = "tblBreakdown";
-            tblBreakdown.RowCount = 4;
-            tblBreakdown.RowStyles.Add(new RowStyle());
-            tblBreakdown.RowStyles.Add(new RowStyle());
-            tblBreakdown.RowStyles.Add(new RowStyle());
-            tblBreakdown.RowStyles.Add(new RowStyle());
-            tblBreakdown.Size = new Size(473, 277);
-            tblBreakdown.TabIndex = 2;
+            pnlSubTotalRow.BackColor = Color.White;
+            pnlSubTotalRow.Controls.Add(lblSubTotalValue);
+            pnlSubTotalRow.Controls.Add(lblSubTotalTitle);
+            pnlSubTotalRow.Dock = DockStyle.Top;
+            pnlSubTotalRow.Location = new Point(22, 106);
+            pnlSubTotalRow.Name = "pnlSubTotalRow";
+            pnlSubTotalRow.Padding = new Padding(0, 12, 0, 4);
+            pnlSubTotalRow.Size = new Size(473, 42);
+            pnlSubTotalRow.TabIndex = 2;
             // 
             // lblSubTotalTitle
             // 
-            lblSubTotalTitle.Anchor = AnchorStyles.Left;
             lblSubTotalTitle.AutoSize = true;
+            lblSubTotalTitle.Dock = DockStyle.Left;
             lblSubTotalTitle.Font = new Font("Segoe UI", 9.2F);
             lblSubTotalTitle.ForeColor = Color.FromArgb(122, 107, 98);
-            lblSubTotalTitle.Location = new Point(0, 0);
-            lblSubTotalTitle.Margin = new Padding(0, 0, 0, 8);
+            lblSubTotalTitle.Location = new Point(0, 12);
             lblSubTotalTitle.Name = "lblSubTotalTitle";
             lblSubTotalTitle.Size = new Size(156, 25);
             lblSubTotalTitle.TabIndex = 0;
             lblSubTotalTitle.Text = "Tạm tính (0 món)";
+            lblSubTotalTitle.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblSubTotalValue
             // 
-            lblSubTotalValue.Anchor = AnchorStyles.Right;
             lblSubTotalValue.AutoSize = true;
+            lblSubTotalValue.Dock = DockStyle.Right;
             lblSubTotalValue.Font = new Font("Segoe UI", 9.2F, FontStyle.Bold);
             lblSubTotalValue.ForeColor = Color.FromArgb(38, 22, 16);
-            lblSubTotalValue.Location = new Point(433, 0);
-            lblSubTotalValue.Margin = new Padding(0, 0, 0, 8);
+            lblSubTotalValue.Location = new Point(433, 12);
             lblSubTotalValue.Name = "lblSubTotalValue";
             lblSubTotalValue.Size = new Size(40, 25);
             lblSubTotalValue.TabIndex = 1;
             lblSubTotalValue.Text = "0 đ";
+            lblSubTotalValue.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // pnlShipRow
+            // 
+            pnlShipRow.BackColor = Color.White;
+            pnlShipRow.Controls.Add(lblShipValue);
+            pnlShipRow.Controls.Add(lblShipTitle);
+            pnlShipRow.Dock = DockStyle.Top;
+            pnlShipRow.Location = new Point(22, 148);
+            pnlShipRow.Name = "pnlShipRow";
+            pnlShipRow.Padding = new Padding(0, 4, 0, 8);
+            pnlShipRow.Size = new Size(473, 38);
+            pnlShipRow.TabIndex = 3;
             // 
             // lblShipTitle
             // 
-            lblShipTitle.Anchor = AnchorStyles.Left;
             lblShipTitle.AutoSize = true;
+            lblShipTitle.Dock = DockStyle.Left;
             lblShipTitle.Font = new Font("Segoe UI", 9.2F);
             lblShipTitle.ForeColor = Color.FromArgb(122, 107, 98);
-            lblShipTitle.Location = new Point(0, 33);
-            lblShipTitle.Margin = new Padding(0, 0, 0, 12);
+            lblShipTitle.Location = new Point(0, 4);
             lblShipTitle.Name = "lblShipTitle";
             lblShipTitle.Size = new Size(129, 25);
-            lblShipTitle.TabIndex = 2;
+            lblShipTitle.TabIndex = 0;
             lblShipTitle.Text = "Phí giao hàng";
+            lblShipTitle.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblShipValue
             // 
-            lblShipValue.Anchor = AnchorStyles.Right;
             lblShipValue.AutoSize = true;
+            lblShipValue.Dock = DockStyle.Right;
             lblShipValue.Font = new Font("Segoe UI", 9.2F, FontStyle.Bold);
             lblShipValue.ForeColor = Color.FromArgb(111, 68, 43);
-            lblShipValue.Location = new Point(433, 33);
-            lblShipValue.Margin = new Padding(0, 0, 0, 12);
+            lblShipValue.Location = new Point(433, 4);
             lblShipValue.Name = "lblShipValue";
             lblShipValue.Size = new Size(40, 25);
-            lblShipValue.TabIndex = 3;
+            lblShipValue.TabIndex = 1;
             lblShipValue.Text = "0 đ";
+            lblShipValue.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // pnlSummaryDividerWrap
+            // 
+            pnlSummaryDividerWrap.BackColor = Color.White;
+            pnlSummaryDividerWrap.Controls.Add(pnlSummaryDivider);
+            pnlSummaryDividerWrap.Dock = DockStyle.Top;
+            pnlSummaryDividerWrap.Location = new Point(22, 186);
+            pnlSummaryDividerWrap.Name = "pnlSummaryDividerWrap";
+            pnlSummaryDividerWrap.Padding = new Padding(0, 6, 0, 8);
+            pnlSummaryDividerWrap.Size = new Size(473, 16);
+            pnlSummaryDividerWrap.TabIndex = 4;
             // 
             // pnlSummaryDivider
             // 
-            pnlSummaryDivider.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             pnlSummaryDivider.BackColor = Color.FromArgb(234, 229, 221);
-            tblBreakdown.SetColumnSpan(pnlSummaryDivider, 2);
-            pnlSummaryDivider.Location = new Point(0, 70);
-            pnlSummaryDivider.Margin = new Padding(0, 0, 0, 12);
-            pnlSummaryDivider.MaximumSize = new Size(0, 3);
-            pnlSummaryDivider.MinimumSize = new Size(0, 2);
+            pnlSummaryDivider.Dock = DockStyle.Top;
+            pnlSummaryDivider.Location = new Point(0, 6);
             pnlSummaryDivider.Name = "pnlSummaryDivider";
             pnlSummaryDivider.Size = new Size(473, 2);
-            pnlSummaryDivider.TabIndex = 4;
+            pnlSummaryDivider.TabIndex = 0;
+            // 
+            // pnlGrandTotalRow
+            // 
+            pnlGrandTotalRow.BackColor = Color.White;
+            pnlGrandTotalRow.Controls.Add(lblGrandTotalValue);
+            pnlGrandTotalRow.Controls.Add(lblGrandTotalTitle);
+            pnlGrandTotalRow.Dock = DockStyle.Top;
+            pnlGrandTotalRow.Location = new Point(22, 202);
+            pnlGrandTotalRow.Name = "pnlGrandTotalRow";
+            pnlGrandTotalRow.Padding = new Padding(0, 2, 0, 14);
+            pnlGrandTotalRow.Size = new Size(473, 54);
+            pnlGrandTotalRow.TabIndex = 5;
             // 
             // lblGrandTotalTitle
             // 
-            lblGrandTotalTitle.Anchor = AnchorStyles.Left;
             lblGrandTotalTitle.AutoSize = true;
+            lblGrandTotalTitle.Dock = DockStyle.Left;
             lblGrandTotalTitle.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
             lblGrandTotalTitle.ForeColor = Color.FromArgb(38, 22, 16);
-            lblGrandTotalTitle.Location = new Point(0, 167);
-            lblGrandTotalTitle.Margin = new Padding(0, 3, 0, 0);
+            lblGrandTotalTitle.Location = new Point(0, 2);
             lblGrandTotalTitle.Name = "lblGrandTotalTitle";
-            lblGrandTotalTitle.Size = new Size(179, 30);
-            lblGrandTotalTitle.TabIndex = 5;
+            lblGrandTotalTitle.Size = new Size(179, 38);
+            lblGrandTotalTitle.TabIndex = 0;
             lblGrandTotalTitle.Text = "Tổng thanh toán";
+            lblGrandTotalTitle.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblGrandTotalValue
             // 
-            lblGrandTotalValue.Anchor = AnchorStyles.Right;
             lblGrandTotalValue.AutoSize = true;
+            lblGrandTotalValue.Dock = DockStyle.Right;
             lblGrandTotalValue.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
             lblGrandTotalValue.ForeColor = Color.FromArgb(44, 24, 16);
-            lblGrandTotalValue.Location = new Point(416, 162);
-            lblGrandTotalValue.Margin = new Padding(0);
+            lblGrandTotalValue.Location = new Point(416, 2);
             lblGrandTotalValue.Name = "lblGrandTotalValue";
-            lblGrandTotalValue.Size = new Size(57, 37);
-            lblGrandTotalValue.TabIndex = 6;
+            lblGrandTotalValue.Size = new Size(57, 38);
+            lblGrandTotalValue.TabIndex = 1;
             lblGrandTotalValue.Text = "0 đ";
+            lblGrandTotalValue.TextAlign = ContentAlignment.MiddleRight;
             // 
             // btnCheckout
             // 
@@ -1001,14 +1007,14 @@ namespace Client.Forms
             btnCheckout.GradientEndColor = Color.FromArgb(68, 39, 27);
             btnCheckout.HoverBackColor = Color.FromArgb(62, 35, 24);
             btnCheckout.HoverGradientEndColor = Color.FromArgb(92, 54, 38);
-            btnCheckout.Location = new Point(0, 396);
+            btnCheckout.Location = new Point(22, 256);
             btnCheckout.Margin = new Padding(0);
-            btnCheckout.MinimumSize = new Size(229, 73);
+            btnCheckout.MinimumSize = new Size(200, 62);
             btnCheckout.Name = "btnCheckout";
             btnCheckout.NormalBackColor = Color.FromArgb(44, 24, 16);
             btnCheckout.PressedBackColor = Color.FromArgb(28, 15, 10);
-            btnCheckout.Size = new Size(473, 73);
-            btnCheckout.TabIndex = 3;
+            btnCheckout.Size = new Size(473, 62);
+            btnCheckout.TabIndex = 6;
             btnCheckout.Text = "THANH TOÁN  →";
             btnCheckout.Click += btnCheckout_Click;
             // 
@@ -1017,13 +1023,13 @@ namespace Client.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(239, 236, 230);
-            ClientSize = new Size(1400, 933);
+            ClientSize = new Size(1340, 860);
             Controls.Add(pnlBody);
             Controls.Add(pnlHeaderBorder);
             Controls.Add(pnlHeader);
             DoubleBuffered = true;
             Margin = new Padding(4, 5, 4, 5);
-            MinimumSize = new Size(1105, 763);
+            MinimumSize = new Size(1020, 680);
             Name = "CartForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Giỏ hàng - Foododer";
@@ -1061,14 +1067,17 @@ namespace Client.Forms
             tblShipping.PerformLayout();
             pnlSummaryCard.ResumeLayout(false);
             pnlSummaryCard.PerformLayout();
-            tblSummaryCard.ResumeLayout(false);
-            tblSummaryCard.PerformLayout();
             tblSummaryHeader.ResumeLayout(false);
             tblSummaryHeader.PerformLayout();
             pnlDeliveryTip.ResumeLayout(false);
             pnlDeliveryTip.PerformLayout();
-            tblBreakdown.ResumeLayout(false);
-            tblBreakdown.PerformLayout();
+            pnlSubTotalRow.ResumeLayout(false);
+            pnlSubTotalRow.PerformLayout();
+            pnlShipRow.ResumeLayout(false);
+            pnlShipRow.PerformLayout();
+            pnlSummaryDividerWrap.ResumeLayout(false);
+            pnlGrandTotalRow.ResumeLayout(false);
+            pnlGrandTotalRow.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -1115,18 +1124,20 @@ namespace Client.Forms
         private ModernInputBox txtNote;
         private Panel pnlRightSpacer;
         private RoundedPanel pnlSummaryCard;
-        private BufferedTableLayoutPanel tblSummaryCard;
         private BufferedTableLayoutPanel tblSummaryHeader;
         private RoundedPanel pnlSummaryAccentBar;
         private Label lblSummaryTitle;
         private RoundedPanel pnlDeliveryTip;
         private Label lblDeliveryTip;
-        private BufferedTableLayoutPanel tblBreakdown;
+        private Panel pnlSubTotalRow;
         private Label lblSubTotalTitle;
         private Label lblSubTotalValue;
+        private Panel pnlShipRow;
         private Label lblShipTitle;
         private Label lblShipValue;
+        private Panel pnlSummaryDividerWrap;
         private Panel pnlSummaryDivider;
+        private Panel pnlGrandTotalRow;
         private Label lblGrandTotalTitle;
         private Label lblGrandTotalValue;
         private RoundedButton btnCheckout;

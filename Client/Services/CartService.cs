@@ -16,6 +16,14 @@ namespace Client.Services
 
         public event Action? CartChanged;
         public IReadOnlyList<OrderItemDto> Items => _items.AsReadOnly();
+        public int TotalQuantity => _items.Sum(x => x.Quantity);
+        public decimal TotalAmount => GetSubTotal();
+
+        public void AddItem(ProductDto product, int quantity = 1)
+        {
+            if (product == null) throw new ArgumentNullException(nameof(product));
+            AddItem(product.Id, product.Name, product.Price, quantity);
+        }
 
         public void AddItem(Guid productId, string productName, decimal unitPrice, int quantity = 1, string? imagePath = null)
         {
