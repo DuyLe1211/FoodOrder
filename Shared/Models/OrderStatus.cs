@@ -6,10 +6,10 @@ namespace Shared.Models
 {
     public enum OrderStatus
     {
-        Pending = 0,      // Chờ xác nhận
-        Confirmed = 1,    // Đã xác nhận
-        Delivering = 2,   // Đang giao
-        Completed = 3,    // Hoàn thành
-        Cancelled = 4     // Đã hủy
+        Pending = 0,
+        Confirmed = 1,
+        Delivering = 2,
+        Completed = 3,
+        Cancelled = 4
     }
 }

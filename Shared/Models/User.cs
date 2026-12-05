@@ -12,5 +12,6 @@ namespace Shared.Models
         public string Email { get; set; } = "";
         public string PasswordHashed { get; set; } = "";
         public string Salt { get; set; } = "";
+        public int? Role { get; set; } = null;
     }
 }
