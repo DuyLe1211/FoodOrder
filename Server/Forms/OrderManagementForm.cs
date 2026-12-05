@@ -1,3 +1,4 @@
+using Server.Data;
 using Server.Services;
 using Shared.Models;
 using System;
@@ -14,7 +15,7 @@ namespace Server.Forms
         public OrderManagementForm()
         {
             InitializeComponent();
-            _orderService = new OrderService();
+            _orderService = new OrderService(new OrderRepository());
         }
 
         private async void FormGiaoDienAdmin_Load(object sender, EventArgs e)
@@ -46,7 +47,6 @@ namespace Server.Forms
             btnTuChoi.Enabled = false;
         }
 
-        // Hàm để luồng mạng (Server/Network) gọi khi có đơn mới từ Client gửi lên
         public void NhanDonHangMoiRealTime(string maDon, string khachHang, string dsMon, OrderStatus status = OrderStatus.Pending)
         {
             if (this.InvokeRequired)
@@ -116,7 +116,6 @@ namespace Server.Forms
                             "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // CHỈNH SỬA MÓN ĐỂ BÁN
         private void dgvMonAn_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -189,7 +188,6 @@ namespace Server.Forms
             MessageBox.Show($"Đã thêm món \"{tenMon}\" thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // ĐĂNG XUẤT
         private void btnDangXuat_Click(object sender, EventArgs e)
         {
             DialogResult xacNhan = MessageBox.Show(
@@ -213,17 +211,16 @@ namespace Server.Forms
                 dgvDonHang.Rows.Clear();
                 foreach (DataRow row in dt.Rows)
                 {
-                    string maDon = row["Id"].ToString();
-                    string khachHang = dt.Columns.Contains("ReceiverName") ? row["ReceiverName"].ToString() : "Khách hàng";
-                    string dsMon = dt.Columns.Contains("Note") ? row["Note"].ToString() : "";
-                    int statusVal = dt.Columns.Contains("Status") ? Convert.ToInt32(row["Status"]) : 0;
+                    string maDon = row["Id"]?.ToString() ?? "";
+                    string khachHang = row["KhachHang"]?.ToString() ?? "";
+                    string dsMon = row["DanhSachMon"]?.ToString() ?? "";
+                    int statusVal = Convert.ToInt32(row["Status"]);
 
                     dgvDonHang.Rows.Add(maDon, khachHang, dsMon, ChuyenTrangThaiSangChu((OrderStatus)statusVal));
                 }
             }
             else
             {
-                // Dữ liệu mẫu tạm
                 dgvDonHang.Rows.Add("DH01", "Nguyễn Văn A (KH01)", "2x Cà phê sữa đá\r\n1x Bánh mì ốp la", ChuyenTrangThaiSangChu(OrderStatus.Pending));
                 dgvDonHang.Rows.Add("DH02", "Trần Thị B (KH02)", "1x Trà đào cam sả", ChuyenTrangThaiSangChu(OrderStatus.Confirmed));
             }
