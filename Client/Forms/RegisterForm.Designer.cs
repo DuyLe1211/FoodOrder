@@ -46,7 +46,7 @@
             // lblPhoneNumber
             // 
             lblPhoneNumber.AutoSize = true;
-            lblPhoneNumber.Location = new Point(30, 63);
+            lblPhoneNumber.Location = new Point(30, 44);
             lblPhoneNumber.Name = "lblPhoneNumber";
             lblPhoneNumber.Size = new Size(119, 20);
             lblPhoneNumber.TabIndex = 0;
@@ -55,7 +55,7 @@
             // lblPassword
             // 
             lblPassword.AutoSize = true;
-            lblPassword.Location = new Point(30, 112);
+            lblPassword.Location = new Point(34, 108);
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(75, 20);
             lblPassword.TabIndex = 1;
@@ -64,7 +64,7 @@
             // lblComfirmPassword
             // 
             lblComfirmPassword.AutoSize = true;
-            lblComfirmPassword.Location = new Point(30, 173);
+            lblComfirmPassword.Location = new Point(30, 179);
             lblComfirmPassword.Name = "lblComfirmPassword";
             lblComfirmPassword.Size = new Size(142, 20);
             lblComfirmPassword.TabIndex = 2;
@@ -73,7 +73,7 @@
             // lblName
             // 
             lblName.AutoSize = true;
-            lblName.Location = new Point(30, 239);
+            lblName.Location = new Point(34, 248);
             lblName.Name = "lblName";
             lblName.Size = new Size(79, 20);
             lblName.TabIndex = 3;
@@ -82,7 +82,7 @@
             // lblEmail
             // 
             lblEmail.AutoSize = true;
-            lblEmail.Location = new Point(30, 307);
+            lblEmail.Location = new Point(34, 318);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(49, 20);
             lblEmail.TabIndex = 4;
@@ -91,7 +91,7 @@
             // llbLogIn
             // 
             llbLogIn.AutoSize = true;
-            llbLogIn.Location = new Point(558, 351);
+            llbLogIn.Location = new Point(240, 421);
             llbLogIn.Name = "llbLogIn";
             llbLogIn.Size = new Size(120, 20);
             llbLogIn.TabIndex = 5;
@@ -101,7 +101,7 @@
             // 
             // txtPhoneNumber
             // 
-            txtPhoneNumber.Location = new Point(183, 56);
+            txtPhoneNumber.Location = new Point(183, 41);
             txtPhoneNumber.Name = "txtPhoneNumber";
             txtPhoneNumber.Size = new Size(177, 27);
             txtPhoneNumber.TabIndex = 6;
@@ -109,7 +109,7 @@
             // 
             // txtPassword
             // 
-            txtPassword.Location = new Point(138, 112);
+            txtPassword.Location = new Point(183, 105);
             txtPassword.Name = "txtPassword";
             txtPassword.PasswordChar = '*';
             txtPassword.Size = new Size(177, 27);
@@ -118,7 +118,7 @@
             // 
             // txtConfirmPassword
             // 
-            txtConfirmPassword.Location = new Point(183, 173);
+            txtConfirmPassword.Location = new Point(183, 176);
             txtConfirmPassword.Name = "txtConfirmPassword";
             txtConfirmPassword.PasswordChar = '*';
             txtConfirmPassword.Size = new Size(177, 27);
@@ -127,7 +127,7 @@
             // 
             // txtName
             // 
-            txtName.Location = new Point(166, 232);
+            txtName.Location = new Point(183, 245);
             txtName.Name = "txtName";
             txtName.Size = new Size(177, 27);
             txtName.TabIndex = 9;
@@ -135,7 +135,7 @@
             // 
             // txtEmail
             // 
-            txtEmail.Location = new Point(166, 304);
+            txtEmail.Location = new Point(183, 315);
             txtEmail.Name = "txtEmail";
             txtEmail.Size = new Size(177, 27);
             txtEmail.TabIndex = 10;
@@ -143,7 +143,7 @@
             // 
             // btnRegister
             // 
-            btnRegister.Location = new Point(138, 377);
+            btnRegister.Location = new Point(150, 377);
             btnRegister.Name = "btnRegister";
             btnRegister.Size = new Size(94, 29);
             btnRegister.TabIndex = 11;
@@ -153,7 +153,7 @@
             // 
             // btnLeave
             // 
-            btnLeave.Location = new Point(249, 377);
+            btnLeave.Location = new Point(266, 377);
             btnLeave.Name = "btnLeave";
             btnLeave.Size = new Size(94, 29);
             btnLeave.TabIndex = 12;
@@ -164,7 +164,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(406, 450);
             Controls.Add(btnLeave);
             Controls.Add(btnRegister);
             Controls.Add(txtEmail);
