@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Data;
 using System.Linq;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using Server.Data;
 using Shared.DTOs.Orders;
+using Shared.Models;
 using Shared.Protocol;
 
 namespace Server.Services
@@ -11,6 +13,10 @@ namespace Server.Services
     public class OrderService
     {
         private readonly OrderRepository _orderRepository;
+
+        public OrderService() : this(new OrderRepository())
+        {
+        }
 
         public OrderService(OrderRepository orderRepository)
         {
@@ -108,6 +114,29 @@ namespace Server.Services
 
             var bytes = Packet.Pack(MessageType.S2C_GetOrderDetailResponse, response);
             await PacketStream.WriteAsync(stream, bytes);
+        }
+
+        public async Task<DataTable> GetAllOrdersAsync()
+        {
+            return await _orderRepository.GetAllOrdersAsync();
+        }
+
+        public async Task<(bool Success, string Message)> ChangeOrderStatusAsync(
+            Guid orderId, OrderStatus currentStatus, OrderStatus newStatus)
+        {
+            if (orderId == Guid.Empty)
+                return (false, "Mã đơn hàng không hợp lệ.");
+
+            if (currentStatus == newStatus)
+                return (false, "Đơn hàng đang ở trạng thái này rồi.");
+
+            if (currentStatus == OrderStatus.Completed || currentStatus == OrderStatus.Cancelled)
+                return (false, "Không thể đổi trạng thái đơn đã hoàn thành hoặc đã hủy.");
+
+            bool updated = await _orderRepository.UpdateOrderStatusAsync(orderId, newStatus);
+            return updated
+                ? (true, "Cập nhật trạng thái đơn hàng thành công.")
+                : (false, "Cập nhật thất bại. Vui lòng kiểm tra kết nối cơ sở dữ liệu.");
         }
     }
 }
