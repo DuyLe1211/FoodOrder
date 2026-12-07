@@ -32,7 +32,6 @@
             messageType = new ColumnHeader();
             bodyLength = new ColumnHeader();
             payload = new ColumnHeader();
-            btnOpenAdmin = new Button();
             SuspendLayout();
             // 
             // lvReceivedPacket
@@ -61,22 +60,11 @@
             payload.Text = "Payload";
             payload.Width = 600;
             // 
-            // btnOpenAdmin
-            // 
-            btnOpenAdmin.Location = new Point(41, 389);
-            btnOpenAdmin.Name = "btnOpenAdmin";
-            btnOpenAdmin.Size = new Size(139, 29);
-            btnOpenAdmin.TabIndex = 1;
-            btnOpenAdmin.Text = "Quản lý Admin";
-            btnOpenAdmin.UseVisualStyleBackColor = true;
-            btnOpenAdmin.Click += btnOpenAdmin_Click;
-            // 
             // ServerForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(btnOpenAdmin);
             Controls.Add(lvReceivedPacket);
             Name = "ServerForm";
             Text = "ServerForm";
@@ -89,6 +77,5 @@
         private ColumnHeader messageType;
         private ColumnHeader bodyLength;
         private ColumnHeader payload;
-        private Button btnOpenAdmin;
     }
 }

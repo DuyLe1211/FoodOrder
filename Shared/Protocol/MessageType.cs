@@ -19,7 +19,6 @@ namespace Shared.Protocol
         //--------------------------------------------
 
         ERR_ConnectionClosed = 9001,
-        
 
         // CartForm 
         C2S_CreateOrderRequest = 1201,
@@ -28,5 +27,19 @@ namespace Shared.Protocol
         // OrderDetailForm 
         C2S_GetOrderDetailRequest = 1501,
         S2C_GetOrderDetailResponse = 2501,
+
+        // Admin Order & Menu Management
+        C2S_GetAdminOrdersRequest = 1601,
+        S2C_GetAdminOrdersResponse = 2601,
+        C2S_UpdateOrderStatusRequest = 1602,
+        S2C_UpdateOrderStatusResponse = 2602,
+        C2S_GetAdminProductsRequest = 1603,
+        S2C_GetAdminProductsResponse = 2603,
+        C2S_AddProductRequest = 1604,
+        S2C_AddProductResponse = 2604,
+        C2S_UpdateProductRequest = 1605,
+        S2C_UpdateProductResponse = 2605,
+        C2S_DeleteProductRequest = 1606,
+        S2C_DeleteProductResponse = 2606,
     }
 }

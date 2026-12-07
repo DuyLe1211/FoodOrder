@@ -2,8 +2,6 @@ using Client.Forms;
 using Client.Network;
 using Client.Services;
 using System.Diagnostics;
-using System.Net.Security;
-using System.Text.Json.Serialization;
 
 namespace Client
 {
@@ -11,6 +9,7 @@ namespace Client
     {
         AuthService _authService;
         ClientSocket _clientSocket;
+
         public LogInForm(ClientSocket clientSocket, AuthService authService)
         {
             InitializeComponent();
@@ -21,28 +20,29 @@ namespace Client
         private async void btnLogIn_Click(object sender, EventArgs e)
         {
             var stream = _clientSocket.GetStream();
-            if (stream != null) 
+            if (stream != null)
             {
                 var response = await _authService.LogInAsync(_clientSocket, txtPhoneNumber.Text, txtPassword.Text);
-                Debug.WriteLine(response.User.Role.ToString());
-                Debug.WriteLine(response.User.Role.ToString());
-                Debug.WriteLine(response.User.Role.ToString());
-                Debug.WriteLine(response.User.Role.ToString());
-                if (response != null)
+                if (response != null && response.User != null)
                 {
+                    Debug.WriteLine(response.User.Role.ToString());
                     switch (response.User.Role)
                     {
+                        case 0:
+                            var adminForm = new OrderManagementForm(_clientSocket);
+                            adminForm.Show();
+                            Hide();
+                            break;
                         case 1:
                             var customerForm = new CustomerForm(_clientSocket);
                             customerForm.Show();
                             Hide();
                             break;
                     }
-                    
                 }
                 else
                 {
-                    MessageBox.Show("Dang Nhap That Bai!");
+                    MessageBox.Show("Đăng nhập thất bại! Vui lòng kiểm tra lại số điện thoại hoặc mật khẩu.");
                 }
             }
         }

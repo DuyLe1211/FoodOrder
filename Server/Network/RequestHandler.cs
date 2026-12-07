@@ -1,10 +1,7 @@
 ﻿using Server.Services;
 using Shared.Protocol;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Net.Sockets;
-using System.Text;
+using System.Threading.Tasks;
 
 namespace Server.Network
 {
@@ -36,6 +33,25 @@ namespace Server.Network
 
                 case MessageType.C2S_GetOrderDetailRequest:
                     await _orderService.HandleGetOrderDetailAsync(stream, packet);
+                    break;
+
+                case MessageType.C2S_GetAdminOrdersRequest:
+                    await _orderService.HandleGetAdminOrdersAsync(stream);
+                    break;
+                case MessageType.C2S_UpdateOrderStatusRequest:
+                    await _orderService.HandleUpdateOrderStatusAsync(stream, packet);
+                    break;
+                case MessageType.C2S_GetAdminProductsRequest:
+                    await _orderService.HandleGetAdminProductsAsync(stream);
+                    break;
+                case MessageType.C2S_AddProductRequest:
+                    await _orderService.HandleAddProductAsync(stream, packet);
+                    break;
+                case MessageType.C2S_UpdateProductRequest:
+                    await _orderService.HandleUpdateProductAsync(stream, packet);
+                    break;
+                case MessageType.C2S_DeleteProductRequest:
+                    await _orderService.HandleDeleteProductAsync(stream, packet);
                     break;
             }
         }

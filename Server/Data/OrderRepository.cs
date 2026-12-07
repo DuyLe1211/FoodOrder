@@ -4,6 +4,7 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
+using Shared.DTOs.Admin;
 using Shared.DTOs.Orders;
 using Shared.Models;
 
@@ -142,96 +143,87 @@ namespace Server.Data
             return detail;
         }
 
-        public async Task<DataTable> GetAllOrdersAsync()
+        public async Task<List<AdminOrderDto>> GetAdminOrdersAsync()
         {
-            var table = new DataTable();
-            table.Columns.Add("Id", typeof(string));
-            table.Columns.Add("KhachHang", typeof(string));
-            table.Columns.Add("DanhSachMon", typeof(string));
-            table.Columns.Add("Status", typeof(int));
+            var orders = new List<AdminOrderDto>();
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
 
-            try
+            var itemsByOrder = new Dictionary<Guid, List<string>>();
+            string itemsSql = @"
+                SELECT od.OrderId, p.Name AS ProductName, od.Amount
+                FROM OrderDetails od
+                JOIN Products p ON od.ProductId = p.Id";
+
+            using (var cmdItems = new SqlCommand(itemsSql, conn))
+            using (var readerItems = await cmdItems.ExecuteReaderAsync())
             {
-                using var conn = DbConnectionFactory.GetConnection();
-                conn.ConnectionString += "Connect Timeout=1;";
-                await conn.OpenAsync();
-
-                var itemsByOrder = new Dictionary<Guid, List<string>>();
-                string itemsSql = @"
-                    SELECT od.OrderId, p.Name AS ProductName, od.Amount
-                    FROM OrderDetails od
-                    JOIN Products p ON od.ProductId = p.Id";
-
-                using (var cmdItems = new SqlCommand(itemsSql, conn))
-                using (var readerItems = await cmdItems.ExecuteReaderAsync())
+                while (await readerItems.ReadAsync())
                 {
-                    while (await readerItems.ReadAsync())
-                    {
-                        Guid oid = readerItems.GetGuid(readerItems.GetOrdinal("OrderId"));
-                        string pName = readerItems["ProductName"]?.ToString() ?? "";
-                        int amount = readerItems.GetInt32(readerItems.GetOrdinal("Amount"));
+                    Guid oid = readerItems.GetGuid(readerItems.GetOrdinal("OrderId"));
+                    string pName = readerItems["ProductName"]?.ToString() ?? "";
+                    int amount = readerItems.GetInt32(readerItems.GetOrdinal("Amount"));
 
-                        if (!itemsByOrder.ContainsKey(oid))
-                            itemsByOrder[oid] = new List<string>();
+                    if (!itemsByOrder.ContainsKey(oid))
+                        itemsByOrder[oid] = new List<string>();
 
-                        itemsByOrder[oid].Add($"{amount}x {pName}");
-                    }
-                }
-
-                string orderSql = @"
-                    SELECT Id, Status, Note, ReceiverName, ReceiverPhone
-                    FROM Orders
-                    ORDER BY CreatedAt DESC";
-
-                using (var cmdOrder = new SqlCommand(orderSql, conn))
-                using (var reader = await cmdOrder.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        Guid id = reader.GetGuid(reader.GetOrdinal("Id"));
-                        int status = reader.GetInt32(reader.GetOrdinal("Status"));
-                        string receiverName = reader.GetString(reader.GetOrdinal("ReceiverName"));
-                        string receiverPhone = reader.GetString(reader.GetOrdinal("ReceiverPhone"));
-                        string note = reader.IsDBNull(reader.GetOrdinal("Note")) ? string.Empty : reader.GetString(reader.GetOrdinal("Note"));
-
-                        string khachHang = $"{receiverName} ({receiverPhone})";
-                        string dsMon = itemsByOrder.ContainsKey(id) ? string.Join("\r\n", itemsByOrder[id]) : "";
-                        if (!string.IsNullOrWhiteSpace(note))
-                        {
-                            dsMon += (string.IsNullOrEmpty(dsMon) ? "" : "\r\n") + $"[Ghi chú: {note}]";
-                        }
-
-                        table.Rows.Add(id.ToString(), khachHang, dsMon, status);
-                    }
+                    itemsByOrder[oid].Add($"{amount}x {pName}");
                 }
             }
-            catch
+
+            string orderSql = @"
+                SELECT Id, Status, TotalPrice, Note, ShippingAddress, ReceiverName, ReceiverPhone
+                FROM Orders
+                ORDER BY CreatedAt DESC";
+
+            using (var cmdOrder = new SqlCommand(orderSql, conn))
+            using (var reader = await cmdOrder.ExecuteReaderAsync())
             {
+                while (await reader.ReadAsync())
+                {
+                    Guid id = reader.GetGuid(reader.GetOrdinal("Id"));
+                    int status = reader.GetInt32(reader.GetOrdinal("Status"));
+                    decimal totalPrice = reader.GetDecimal(reader.GetOrdinal("TotalPrice"));
+                    string address = reader.GetString(reader.GetOrdinal("ShippingAddress"));
+                    string receiverName = reader.GetString(reader.GetOrdinal("ReceiverName"));
+                    string receiverPhone = reader.GetString(reader.GetOrdinal("ReceiverPhone"));
+                    string note = reader.IsDBNull(reader.GetOrdinal("Note"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("Note"));
+
+                    string dsMon = itemsByOrder.ContainsKey(id) ? string.Join("\r\n", itemsByOrder[id]) : "";
+                    if (!string.IsNullOrWhiteSpace(note))
+                    {
+                        dsMon += (string.IsNullOrEmpty(dsMon) ? "" : "\r\n") + $"[Ghi chú: {note}]";
+                    }
+
+                    orders.Add(new AdminOrderDto
+                    {
+                        Id = id,
+                        CustomerInfo = $"{receiverName} ({receiverPhone})",
+                        ShippingAddress = address,
+                        ItemsSummary = dsMon,
+                        Status = status,
+                        TotalPrice = totalPrice
+                    });
+                }
             }
 
-            return table;
+            return orders;
         }
 
         public async Task<bool> UpdateOrderStatusAsync(Guid orderId, OrderStatus newStatus)
         {
-            try
-            {
-                using var conn = DbConnectionFactory.GetConnection();
-                conn.ConnectionString += "Connect Timeout=1;";
-                await conn.OpenAsync();
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
 
-                string query = "UPDATE Orders SET Status = @Status WHERE Id = @OrderId";
-                using var command = new SqlCommand(query, conn);
-                command.Parameters.AddWithValue("@Status", (int)newStatus);
-                command.Parameters.AddWithValue("@OrderId", orderId);
+            string query = "UPDATE Orders SET Status = @Status WHERE Id = @OrderId";
+            using var command = new SqlCommand(query, conn);
+            command.Parameters.AddWithValue("@Status", (int)newStatus);
+            command.Parameters.AddWithValue("@OrderId", orderId);
 
-                int rowsAffected = await command.ExecuteNonQueryAsync();
-                return rowsAffected > 0;
-            }
-            catch
-            {
-                return false;
-            }
+            int rowsAffected = await command.ExecuteNonQueryAsync();
+            return rowsAffected > 0;
         }
     }
 }

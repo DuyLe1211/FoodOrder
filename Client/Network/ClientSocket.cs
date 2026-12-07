@@ -30,21 +30,24 @@ namespace Client.Network
         {
             return _stream;
         }
-        
+
         public async Task ConnectAsync()
         {
-            _client = new TcpClient();
-            try
+            for (int attempt = 1; attempt <= 10; attempt++)
             {
-                await _client.ConnectAsync(_ip, _port);
-
-                _stream = _client.GetStream();
-
-                _ = Task.Run(() => ReceiveLoopAsync());
-            }
-            catch
-            {
-                Disconnect();
+                try
+                {
+                    _client = new TcpClient();
+                    await _client.ConnectAsync(_ip, _port);
+                    _stream = _client.GetStream();
+                    _ = Task.Run(() => ReceiveLoopAsync());
+                    return;
+                }
+                catch
+                {
+                    Disconnect();
+                    await Task.Delay(300);
+                }
             }
         }
 

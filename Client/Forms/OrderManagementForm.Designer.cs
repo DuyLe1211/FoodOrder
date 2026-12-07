@@ -1,16 +1,9 @@
-﻿namespace Server.Forms
+﻿namespace Client.Forms
 {
     partial class OrderManagementForm
     {
-        /// <summary>
-        ///  Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        ///  Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,16 +15,12 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        ///  Required method for Designer support - do not modify
-        ///  the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            panel1 = new Panel();
+            pnlHeader = new Panel();
             btnDangXuat = new Button();
             lblTieuDe = new Label();
-            tabControl1 = new TabControl();
+            tabAdmin = new TabControl();
             tpXacNhanDon = new TabPage();
             grpChiTietDonHang = new GroupBox();
             btnTuChoi = new Button();
@@ -45,37 +34,56 @@
             lblKhachHang = new Label();
             lblMaDon = new Label();
             dgvDonHang = new DataGridView();
+            tpDonDangXuLy = new TabPage();
+            grpXuLyDon = new GroupBox();
+            btnHoanThanh = new Button();
+            btnGiaoHang = new Button();
+            txtTrangThaiXuLy = new TextBox();
+            txtDanhSachMonXuLy = new TextBox();
+            txtDiaChiXuLy = new TextBox();
+            txtKhachHangXuLy = new TextBox();
+            txtMaDonXuLy = new TextBox();
+            lblTrangThaiXuLy = new Label();
+            lblDanhSachMonXuLy = new Label();
+            lblDiaChiXuLy = new Label();
+            lblKhachHangXuLy = new Label();
+            lblMaDonXuLy = new Label();
+            dgvDonDangXuLy = new DataGridView();
             tpChinhSuaMon = new TabPage();
             grpChinhSuaMon = new GroupBox();
+            btnXoaMon = new Button();
             btnThemMon = new Button();
             btnLuuMon = new Button();
-            cboTrangThaiMon = new ComboBox();
+            txtMoTaMon = new TextBox();
             txtGiaTien = new TextBox();
             txtTenMon = new TextBox();
-            lblTrangThaiMon = new Label();
+            lblMoTaMon = new Label();
             lblGiaTien = new Label();
             lblTenMon = new Label();
             dgvMonAn = new DataGridView();
-            panel1.SuspendLayout();
-            tabControl1.SuspendLayout();
+            pnlHeader.SuspendLayout();
+            tabAdmin.SuspendLayout();
             tpXacNhanDon.SuspendLayout();
             grpChiTietDonHang.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvDonHang).BeginInit();
+            tpDonDangXuLy.SuspendLayout();
+            grpXuLyDon.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvDonDangXuLy).BeginInit();
             tpChinhSuaMon.SuspendLayout();
             grpChinhSuaMon.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMonAn).BeginInit();
             SuspendLayout();
             // 
-            // panel1
+            // pnlHeader
             // 
-            panel1.BackColor = Color.SteelBlue;
-            panel1.Controls.Add(btnDangXuat);
-            panel1.Controls.Add(lblTieuDe);
-            panel1.Dock = DockStyle.Top;
-            panel1.Location = new Point(0, 0);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(1034, 55);
-            panel1.TabIndex = 0;
+            pnlHeader.BackColor = Color.SteelBlue;
+            pnlHeader.Controls.Add(btnDangXuat);
+            pnlHeader.Controls.Add(lblTieuDe);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Size = new Size(1034, 55);
+            pnlHeader.TabIndex = 0;
             // 
             // btnDangXuat
             // 
@@ -94,22 +102,23 @@
             lblTieuDe.AutoSize = true;
             lblTieuDe.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblTieuDe.ForeColor = Color.White;
-            lblTieuDe.Location = new Point(3, 9);
+            lblTieuDe.Location = new Point(12, 12);
             lblTieuDe.Name = "lblTieuDe";
             lblTieuDe.Size = new Size(232, 25);
             lblTieuDe.TabIndex = 1;
             lblTieuDe.Text = "BẢNG ĐIỀU KHIỂN ADMIN";
             // 
-            // tabControl1
+            // tabAdmin
             // 
-            tabControl1.Controls.Add(tpXacNhanDon);
-            tabControl1.Controls.Add(tpChinhSuaMon);
-            tabControl1.Dock = DockStyle.Fill;
-            tabControl1.Location = new Point(0, 55);
-            tabControl1.Name = "tabControl1";
-            tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new Size(1034, 556);
-            tabControl1.TabIndex = 1;
+            tabAdmin.Controls.Add(tpXacNhanDon);
+            tabAdmin.Controls.Add(tpDonDangXuLy);
+            tabAdmin.Controls.Add(tpChinhSuaMon);
+            tabAdmin.Dock = DockStyle.Fill;
+            tabAdmin.Location = new Point(0, 55);
+            tabAdmin.Name = "tabAdmin";
+            tabAdmin.SelectedIndex = 0;
+            tabAdmin.Size = new Size(1034, 556);
+            tabAdmin.TabIndex = 1;
             // 
             // tpXacNhanDon
             // 
@@ -120,7 +129,7 @@
             tpXacNhanDon.Padding = new Padding(3);
             tpXacNhanDon.Size = new Size(1026, 528);
             tpXacNhanDon.TabIndex = 0;
-            tpXacNhanDon.Text = "Xác nhận đơn";
+            tpXacNhanDon.Text = "Đơn chờ xác nhận";
             tpXacNhanDon.UseVisualStyleBackColor = true;
             // 
             // grpChiTietDonHang
@@ -140,7 +149,7 @@
             grpChiTietDonHang.Size = new Size(365, 514);
             grpChiTietDonHang.TabIndex = 1;
             grpChiTietDonHang.TabStop = false;
-            grpChiTietDonHang.Text = "Chi tiết & Xử lý đơn hàng";
+            grpChiTietDonHang.Text = "Chi tiết & Xác nhận đơn hàng";
             // 
             // btnTuChoi
             // 
@@ -258,6 +267,174 @@
             dgvDonHang.TabIndex = 0;
             dgvDonHang.CellClick += dgvDonHang_CellClick;
             // 
+            // tpDonDangXuLy
+            // 
+            tpDonDangXuLy.Controls.Add(grpXuLyDon);
+            tpDonDangXuLy.Controls.Add(dgvDonDangXuLy);
+            tpDonDangXuLy.Location = new Point(4, 24);
+            tpDonDangXuLy.Name = "tpDonDangXuLy";
+            tpDonDangXuLy.Padding = new Padding(3);
+            tpDonDangXuLy.Size = new Size(1026, 528);
+            tpDonDangXuLy.TabIndex = 1;
+            tpDonDangXuLy.Text = "Đơn hàng đang xử lý";
+            tpDonDangXuLy.UseVisualStyleBackColor = true;
+            // 
+            // grpXuLyDon
+            // 
+            grpXuLyDon.Controls.Add(btnHoanThanh);
+            grpXuLyDon.Controls.Add(btnGiaoHang);
+            grpXuLyDon.Controls.Add(txtTrangThaiXuLy);
+            grpXuLyDon.Controls.Add(txtDanhSachMonXuLy);
+            grpXuLyDon.Controls.Add(txtDiaChiXuLy);
+            grpXuLyDon.Controls.Add(txtKhachHangXuLy);
+            grpXuLyDon.Controls.Add(txtMaDonXuLy);
+            grpXuLyDon.Controls.Add(lblTrangThaiXuLy);
+            grpXuLyDon.Controls.Add(lblDanhSachMonXuLy);
+            grpXuLyDon.Controls.Add(lblDiaChiXuLy);
+            grpXuLyDon.Controls.Add(lblKhachHangXuLy);
+            grpXuLyDon.Controls.Add(lblMaDonXuLy);
+            grpXuLyDon.Location = new Point(653, 6);
+            grpXuLyDon.Name = "grpXuLyDon";
+            grpXuLyDon.Size = new Size(365, 514);
+            grpXuLyDon.TabIndex = 1;
+            grpXuLyDon.TabStop = false;
+            grpXuLyDon.Text = "Cập nhật tiến độ đơn hàng";
+            // 
+            // btnHoanThanh
+            // 
+            btnHoanThanh.BackColor = Color.LightGreen;
+            btnHoanThanh.Font = new Font("Segoe UI", 10.2F);
+            btnHoanThanh.Location = new Point(214, 415);
+            btnHoanThanh.Name = "btnHoanThanh";
+            btnHoanThanh.Size = new Size(145, 79);
+            btnHoanThanh.TabIndex = 11;
+            btnHoanThanh.Text = "Hoàn thành";
+            btnHoanThanh.UseVisualStyleBackColor = false;
+            btnHoanThanh.Click += btnHoanThanh_Click;
+            // 
+            // btnGiaoHang
+            // 
+            btnGiaoHang.BackColor = Color.Khaki;
+            btnGiaoHang.Font = new Font("Segoe UI", 10.2F);
+            btnGiaoHang.Location = new Point(24, 415);
+            btnGiaoHang.Name = "btnGiaoHang";
+            btnGiaoHang.Size = new Size(145, 79);
+            btnGiaoHang.TabIndex = 10;
+            btnGiaoHang.Text = "Đang giao";
+            btnGiaoHang.UseVisualStyleBackColor = false;
+            btnGiaoHang.Click += btnGiaoHang_Click;
+            // 
+            // txtTrangThaiXuLy
+            // 
+            txtTrangThaiXuLy.Font = new Font("Segoe UI", 10.2F);
+            txtTrangThaiXuLy.Location = new Point(23, 370);
+            txtTrangThaiXuLy.Name = "txtTrangThaiXuLy";
+            txtTrangThaiXuLy.ReadOnly = true;
+            txtTrangThaiXuLy.Size = new Size(336, 26);
+            txtTrangThaiXuLy.TabIndex = 9;
+            // 
+            // txtDanhSachMonXuLy
+            // 
+            txtDanhSachMonXuLy.Font = new Font("Segoe UI", 10.2F);
+            txtDanhSachMonXuLy.Location = new Point(24, 258);
+            txtDanhSachMonXuLy.Multiline = true;
+            txtDanhSachMonXuLy.Name = "txtDanhSachMonXuLy";
+            txtDanhSachMonXuLy.ReadOnly = true;
+            txtDanhSachMonXuLy.ScrollBars = ScrollBars.Vertical;
+            txtDanhSachMonXuLy.Size = new Size(335, 76);
+            txtDanhSachMonXuLy.TabIndex = 8;
+            // 
+            // txtDiaChiXuLy
+            // 
+            txtDiaChiXuLy.Font = new Font("Segoe UI", 10.2F);
+            txtDiaChiXuLy.Location = new Point(24, 192);
+            txtDiaChiXuLy.Name = "txtDiaChiXuLy";
+            txtDiaChiXuLy.ReadOnly = true;
+            txtDiaChiXuLy.Size = new Size(335, 26);
+            txtDiaChiXuLy.TabIndex = 7;
+            // 
+            // txtKhachHangXuLy
+            // 
+            txtKhachHangXuLy.Font = new Font("Segoe UI", 10.2F);
+            txtKhachHangXuLy.Location = new Point(24, 126);
+            txtKhachHangXuLy.Name = "txtKhachHangXuLy";
+            txtKhachHangXuLy.ReadOnly = true;
+            txtKhachHangXuLy.Size = new Size(335, 26);
+            txtKhachHangXuLy.TabIndex = 6;
+            // 
+            // txtMaDonXuLy
+            // 
+            txtMaDonXuLy.Font = new Font("Segoe UI", 10.2F);
+            txtMaDonXuLy.Location = new Point(23, 60);
+            txtMaDonXuLy.Name = "txtMaDonXuLy";
+            txtMaDonXuLy.ReadOnly = true;
+            txtMaDonXuLy.Size = new Size(336, 26);
+            txtMaDonXuLy.TabIndex = 5;
+            // 
+            // lblTrangThaiXuLy
+            // 
+            lblTrangThaiXuLy.AutoSize = true;
+            lblTrangThaiXuLy.Font = new Font("Segoe UI", 10.2F);
+            lblTrangThaiXuLy.Location = new Point(24, 348);
+            lblTrangThaiXuLy.Name = "lblTrangThaiXuLy";
+            lblTrangThaiXuLy.Size = new Size(125, 19);
+            lblTrangThaiXuLy.TabIndex = 4;
+            lblTrangThaiXuLy.Text = "Trạng thái hiện tại:";
+            // 
+            // lblDanhSachMonXuLy
+            // 
+            lblDanhSachMonXuLy.AutoSize = true;
+            lblDanhSachMonXuLy.Font = new Font("Segoe UI", 10.2F);
+            lblDanhSachMonXuLy.Location = new Point(23, 236);
+            lblDanhSachMonXuLy.Name = "lblDanhSachMonXuLy";
+            lblDanhSachMonXuLy.Size = new Size(127, 19);
+            lblDanhSachMonXuLy.TabIndex = 3;
+            lblDanhSachMonXuLy.Text = "Danh sách món ăn:";
+            // 
+            // lblDiaChiXuLy
+            // 
+            lblDiaChiXuLy.AutoSize = true;
+            lblDiaChiXuLy.Font = new Font("Segoe UI", 10.2F);
+            lblDiaChiXuLy.Location = new Point(24, 170);
+            lblDiaChiXuLy.Name = "lblDiaChiXuLy";
+            lblDiaChiXuLy.Size = new Size(86, 19);
+            lblDiaChiXuLy.TabIndex = 2;
+            lblDiaChiXuLy.Text = "Địa chỉ giao:";
+            // 
+            // lblKhachHangXuLy
+            // 
+            lblKhachHangXuLy.AutoSize = true;
+            lblKhachHangXuLy.Font = new Font("Segoe UI", 10.2F);
+            lblKhachHangXuLy.Location = new Point(24, 104);
+            lblKhachHangXuLy.Name = "lblKhachHangXuLy";
+            lblKhachHangXuLy.Size = new Size(125, 19);
+            lblKhachHangXuLy.TabIndex = 1;
+            lblKhachHangXuLy.Text = "Khách hàng & SĐT:";
+            // 
+            // lblMaDonXuLy
+            // 
+            lblMaDonXuLy.AutoSize = true;
+            lblMaDonXuLy.Font = new Font("Segoe UI", 10.2F);
+            lblMaDonXuLy.Location = new Point(24, 38);
+            lblMaDonXuLy.Name = "lblMaDonXuLy";
+            lblMaDonXuLy.Size = new Size(60, 19);
+            lblMaDonXuLy.TabIndex = 0;
+            lblMaDonXuLy.Text = "Mã đơn:";
+            // 
+            // dgvDonDangXuLy
+            // 
+            dgvDonDangXuLy.AllowUserToAddRows = false;
+            dgvDonDangXuLy.AllowUserToDeleteRows = false;
+            dgvDonDangXuLy.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDonDangXuLy.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvDonDangXuLy.Location = new Point(8, 6);
+            dgvDonDangXuLy.Name = "dgvDonDangXuLy";
+            dgvDonDangXuLy.ReadOnly = true;
+            dgvDonDangXuLy.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDonDangXuLy.Size = new Size(639, 514);
+            dgvDonDangXuLy.TabIndex = 0;
+            dgvDonDangXuLy.CellClick += dgvDonDangXuLy_CellClick;
+            // 
             // tpChinhSuaMon
             // 
             tpChinhSuaMon.Controls.Add(grpChinhSuaMon);
@@ -266,18 +443,19 @@
             tpChinhSuaMon.Name = "tpChinhSuaMon";
             tpChinhSuaMon.Padding = new Padding(3);
             tpChinhSuaMon.Size = new Size(1026, 528);
-            tpChinhSuaMon.TabIndex = 1;
-            tpChinhSuaMon.Text = "Chỉnh sửa món để bán";
+            tpChinhSuaMon.TabIndex = 2;
+            tpChinhSuaMon.Text = "Chỉnh sửa thực đơn";
             tpChinhSuaMon.UseVisualStyleBackColor = true;
             // 
             // grpChinhSuaMon
             // 
+            grpChinhSuaMon.Controls.Add(btnXoaMon);
             grpChinhSuaMon.Controls.Add(btnThemMon);
             grpChinhSuaMon.Controls.Add(btnLuuMon);
-            grpChinhSuaMon.Controls.Add(cboTrangThaiMon);
+            grpChinhSuaMon.Controls.Add(txtMoTaMon);
             grpChinhSuaMon.Controls.Add(txtGiaTien);
             grpChinhSuaMon.Controls.Add(txtTenMon);
-            grpChinhSuaMon.Controls.Add(lblTrangThaiMon);
+            grpChinhSuaMon.Controls.Add(lblMoTaMon);
             grpChinhSuaMon.Controls.Add(lblGiaTien);
             grpChinhSuaMon.Controls.Add(lblTenMon);
             grpChinhSuaMon.Location = new Point(651, 8);
@@ -285,14 +463,27 @@
             grpChinhSuaMon.Size = new Size(367, 514);
             grpChinhSuaMon.TabIndex = 1;
             grpChinhSuaMon.TabStop = false;
-            grpChinhSuaMon.Text = "Chỉnh sửa thông tin món";
+            grpChinhSuaMon.Text = "Thông tin món trong thực đơn";
+            // 
+            // btnXoaMon
+            // 
+            btnXoaMon.BackColor = Color.LightCoral;
+            btnXoaMon.Font = new Font("Segoe UI", 10.2F);
+            btnXoaMon.Location = new Point(246, 369);
+            btnXoaMon.Name = "btnXoaMon";
+            btnXoaMon.Size = new Size(104, 79);
+            btnXoaMon.TabIndex = 9;
+            btnXoaMon.Text = "Xóa món";
+            btnXoaMon.UseVisualStyleBackColor = false;
+            btnXoaMon.Click += btnXoaMon_Click;
             // 
             // btnThemMon
             // 
             btnThemMon.BackColor = Color.LightGreen;
-            btnThemMon.Location = new Point(215, 369);
+            btnThemMon.Font = new Font("Segoe UI", 10.2F);
+            btnThemMon.Location = new Point(18, 369);
             btnThemMon.Name = "btnThemMon";
-            btnThemMon.Size = new Size(135, 79);
+            btnThemMon.Size = new Size(104, 79);
             btnThemMon.TabIndex = 8;
             btnThemMon.Text = "Thêm món";
             btnThemMon.UseVisualStyleBackColor = false;
@@ -303,29 +494,28 @@
             btnLuuMon.BackColor = Color.LightSkyBlue;
             btnLuuMon.Font = new Font("Segoe UI", 10.2F);
             btnLuuMon.ForeColor = SystemColors.ActiveCaptionText;
-            btnLuuMon.Location = new Point(22, 369);
+            btnLuuMon.Location = new Point(132, 369);
             btnLuuMon.Name = "btnLuuMon";
-            btnLuuMon.Size = new Size(135, 79);
+            btnLuuMon.Size = new Size(104, 79);
             btnLuuMon.TabIndex = 7;
-            btnLuuMon.Text = "Lưu";
+            btnLuuMon.Text = "Lưu sửa";
             btnLuuMon.UseVisualStyleBackColor = false;
             btnLuuMon.Click += btnLuuMon_Click;
             // 
-            // cboTrangThaiMon
+            // txtMoTaMon
             // 
-            cboTrangThaiMon.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTrangThaiMon.Font = new Font("Segoe UI", 10.2F);
-            cboTrangThaiMon.FormattingEnabled = true;
-            cboTrangThaiMon.Items.AddRange(new object[] { "Còn hàng", "Hết hàng" });
-            cboTrangThaiMon.Location = new Point(22, 243);
-            cboTrangThaiMon.Name = "cboTrangThaiMon";
-            cboTrangThaiMon.Size = new Size(339, 27);
-            cboTrangThaiMon.TabIndex = 6;
+            txtMoTaMon.Font = new Font("Segoe UI", 10.2F);
+            txtMoTaMon.Location = new Point(22, 213);
+            txtMoTaMon.Multiline = true;
+            txtMoTaMon.Name = "txtMoTaMon";
+            txtMoTaMon.ScrollBars = ScrollBars.Vertical;
+            txtMoTaMon.Size = new Size(339, 115);
+            txtMoTaMon.TabIndex = 6;
             // 
             // txtGiaTien
             // 
             txtGiaTien.Font = new Font("Segoe UI", 10.2F);
-            txtGiaTien.Location = new Point(22, 152);
+            txtGiaTien.Location = new Point(22, 137);
             txtGiaTien.Name = "txtGiaTien";
             txtGiaTien.Size = new Size(339, 26);
             txtGiaTien.TabIndex = 5;
@@ -338,21 +528,21 @@
             txtTenMon.Size = new Size(339, 26);
             txtTenMon.TabIndex = 4;
             // 
-            // lblTrangThaiMon
+            // lblMoTaMon
             // 
-            lblTrangThaiMon.AutoSize = true;
-            lblTrangThaiMon.Font = new Font("Segoe UI", 10.2F);
-            lblTrangThaiMon.Location = new Point(22, 221);
-            lblTrangThaiMon.Name = "lblTrangThaiMon";
-            lblTrangThaiMon.Size = new Size(73, 19);
-            lblTrangThaiMon.TabIndex = 2;
-            lblTrangThaiMon.Text = "Trạng thái:";
+            lblMoTaMon.AutoSize = true;
+            lblMoTaMon.Font = new Font("Segoe UI", 10.2F);
+            lblMoTaMon.Location = new Point(22, 191);
+            lblMoTaMon.Name = "lblMoTaMon";
+            lblMoTaMon.Size = new Size(78, 19);
+            lblMoTaMon.TabIndex = 2;
+            lblMoTaMon.Text = "Mô tả món:";
             // 
             // lblGiaTien
             // 
             lblGiaTien.AutoSize = true;
             lblGiaTien.Font = new Font("Segoe UI", 10.2F);
-            lblGiaTien.Location = new Point(22, 130);
+            lblGiaTien.Location = new Point(22, 115);
             lblGiaTien.Name = "lblGiaTien";
             lblGiaTien.Size = new Size(100, 19);
             lblGiaTien.TabIndex = 1;
@@ -382,25 +572,29 @@
             dgvMonAn.TabIndex = 0;
             dgvMonAn.CellClick += dgvMonAn_CellClick;
             // 
-            // FormGiaoDienAdmin
+            // OrderManagementForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1034, 611);
-            Controls.Add(tabControl1);
-            Controls.Add(panel1);
+            Controls.Add(tabAdmin);
+            Controls.Add(pnlHeader);
             Margin = new Padding(3, 2, 3, 2);
-            Name = "FormGiaoDienAdmin";
+            Name = "OrderManagementForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Hệ thống Quản trị - Admin";
             Load += FormGiaoDienAdmin_Load;
-            panel1.ResumeLayout(false);
-            panel1.PerformLayout();
-            tabControl1.ResumeLayout(false);
+            pnlHeader.ResumeLayout(false);
+            pnlHeader.PerformLayout();
+            tabAdmin.ResumeLayout(false);
             tpXacNhanDon.ResumeLayout(false);
             grpChiTietDonHang.ResumeLayout(false);
             grpChiTietDonHang.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvDonHang).EndInit();
+            tpDonDangXuLy.ResumeLayout(false);
+            grpXuLyDon.ResumeLayout(false);
+            grpXuLyDon.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvDonDangXuLy).EndInit();
             tpChinhSuaMon.ResumeLayout(false);
             grpChinhSuaMon.ResumeLayout(false);
             grpChinhSuaMon.PerformLayout();
@@ -410,11 +604,12 @@
 
         #endregion
 
-        private Panel panel1;
+        private Panel pnlHeader;
         private Label lblTieuDe;
         private Button btnDangXuat;
-        private TabControl tabControl1;
+        private TabControl tabAdmin;
         private TabPage tpXacNhanDon;
+        private TabPage tpDonDangXuLy;
         private TabPage tpChinhSuaMon;
         private GroupBox grpChiTietDonHang;
         private DataGridView dgvDonHang;
@@ -428,13 +623,28 @@
         private Label lblDanhSachMon;
         private Label lblKhachHang;
         private Label lblMaDon;
+        private GroupBox grpXuLyDon;
+        private DataGridView dgvDonDangXuLy;
+        private Button btnHoanThanh;
+        private Button btnGiaoHang;
+        private TextBox txtTrangThaiXuLy;
+        private TextBox txtDanhSachMonXuLy;
+        private TextBox txtDiaChiXuLy;
+        private TextBox txtKhachHangXuLy;
+        private TextBox txtMaDonXuLy;
+        private Label lblTrangThaiXuLy;
+        private Label lblDanhSachMonXuLy;
+        private Label lblDiaChiXuLy;
+        private Label lblKhachHangXuLy;
+        private Label lblMaDonXuLy;
         private DataGridView dgvMonAn;
         private GroupBox grpChinhSuaMon;
+        private Button btnXoaMon;
         private Button btnLuuMon;
-        private ComboBox cboTrangThaiMon;
+        private TextBox txtMoTaMon;
         private TextBox txtGiaTien;
         private TextBox txtTenMon;
-        private Label lblTrangThaiMon;
+        private Label lblMoTaMon;
         private Label lblGiaTien;
         private Label lblTenMon;
         private Button btnThemMon;
