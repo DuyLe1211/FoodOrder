@@ -1,9 +1,9 @@
 ﻿using System;
-using System.Data;
 using System.Linq;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using Server.Data;
+using Shared.DTOs.Admin;
 using Shared.DTOs.Orders;
 using Shared.Models;
 using Shared.Protocol;
@@ -13,6 +13,7 @@ namespace Server.Services
     public class OrderService
     {
         private readonly OrderRepository _orderRepository;
+        private readonly AdminProductRepository _productRepository;
 
         public OrderService() : this(new OrderRepository())
         {
@@ -21,6 +22,7 @@ namespace Server.Services
         public OrderService(OrderRepository orderRepository)
         {
             _orderRepository = orderRepository;
+            _productRepository = new AdminProductRepository();
         }
 
         public async Task HandleCreateOrderAsync(NetworkStream stream, Packet packet)
@@ -116,27 +118,182 @@ namespace Server.Services
             await PacketStream.WriteAsync(stream, bytes);
         }
 
-        public async Task<DataTable> GetAllOrdersAsync()
+        public async Task HandleGetAdminOrdersAsync(NetworkStream stream)
         {
-            return await _orderRepository.GetAllOrdersAsync();
+            GetAdminOrdersResponsePayload response;
+            try
+            {
+                var orders = await _orderRepository.GetAdminOrdersAsync();
+                response = new GetAdminOrdersResponsePayload
+                {
+                    Success = true,
+                    Message = "Lấy danh sách đơn hàng thành công.",
+                    Orders = orders
+                };
+            }
+            catch (Exception ex)
+            {
+                response = new GetAdminOrdersResponsePayload
+                {
+                    Success = false,
+                    Message = $"Lỗi khi tải đơn hàng: {ex.Message}"
+                };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_GetAdminOrdersResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
         }
 
-        public async Task<(bool Success, string Message)> ChangeOrderStatusAsync(
-            Guid orderId, OrderStatus currentStatus, OrderStatus newStatus)
+        public async Task HandleUpdateOrderStatusAsync(NetworkStream stream, Packet packet)
         {
-            if (orderId == Guid.Empty)
-                return (false, "Mã đơn hàng không hợp lệ.");
+            AdminActionResponsePayload response;
+            try
+            {
+                var payload = Packet.Unpack<UpdateOrderStatusRequestPayload>(packet.BodyBytes!);
+                if (payload == null || payload.OrderId == Guid.Empty)
+                {
+                    response = new AdminActionResponsePayload { Success = false, Message = "Mã đơn không hợp lệ." };
+                }
+                else
+                {
+                    var currentStatus = (OrderStatus)payload.CurrentStatus;
+                    var newStatus = (OrderStatus)payload.NewStatus;
 
-            if (currentStatus == newStatus)
-                return (false, "Đơn hàng đang ở trạng thái này rồi.");
+                    if (currentStatus == newStatus)
+                        response = new AdminActionResponsePayload { Success = false, Message = "Đơn hàng đang ở trạng thái này rồi." };
+                    else if (currentStatus == OrderStatus.Completed || currentStatus == OrderStatus.Cancelled)
+                        response = new AdminActionResponsePayload { Success = false, Message = "Không thể đổi trạng thái đơn đã hoàn thành hoặc đã hủy." };
+                    else
+                    {
+                        bool updated = await _orderRepository.UpdateOrderStatusAsync(payload.OrderId, newStatus);
+                        response = new AdminActionResponsePayload
+                        {
+                            Success = updated,
+                            Message = updated ? "Cập nhật trạng thái đơn hàng thành công." : "Không tìm thấy đơn hàng để cập nhật."
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response = new AdminActionResponsePayload { Success = false, Message = $"Lỗi máy chủ: {ex.Message}" };
+            }
 
-            if (currentStatus == OrderStatus.Completed || currentStatus == OrderStatus.Cancelled)
-                return (false, "Không thể đổi trạng thái đơn đã hoàn thành hoặc đã hủy.");
+            var bytes = Packet.Pack(MessageType.S2C_UpdateOrderStatusResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
+        }
 
-            bool updated = await _orderRepository.UpdateOrderStatusAsync(orderId, newStatus);
-            return updated
-                ? (true, "Cập nhật trạng thái đơn hàng thành công.")
-                : (false, "Cập nhật thất bại. Vui lòng kiểm tra kết nối cơ sở dữ liệu.");
+        public async Task HandleGetAdminProductsAsync(NetworkStream stream)
+        {
+            GetAdminProductsResponsePayload response;
+            try
+            {
+                var products = await _productRepository.GetAllProductsAsync();
+                response = new GetAdminProductsResponsePayload
+                {
+                    Success = true,
+                    Message = "Lấy thực đơn thành công.",
+                    Products = products
+                };
+            }
+            catch (Exception ex)
+            {
+                response = new GetAdminProductsResponsePayload
+                {
+                    Success = false,
+                    Message = $"Lỗi khi tải thực đơn: {ex.Message}"
+                };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_GetAdminProductsResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
+        }
+
+        public async Task HandleAddProductAsync(NetworkStream stream, Packet packet)
+        {
+            AdminActionResponsePayload response;
+            try
+            {
+                var payload = Packet.Unpack<SaveProductRequestPayload>(packet.BodyBytes!);
+                if (payload == null || string.IsNullOrWhiteSpace(payload.Name) || payload.Price < 0)
+                {
+                    response = new AdminActionResponsePayload { Success = false, Message = "Tên món hoặc giá tiền không hợp lệ." };
+                }
+                else
+                {
+                    bool added = await _productRepository.AddProductAsync(payload);
+                    response = new AdminActionResponsePayload
+                    {
+                        Success = added,
+                        Message = added ? "Thêm món mới vào thực đơn thành công." : "Thêm món thất bại."
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                response = new AdminActionResponsePayload { Success = false, Message = $"Lỗi khi thêm món: {ex.Message}" };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_AddProductResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
+        }
+
+        public async Task HandleUpdateProductAsync(NetworkStream stream, Packet packet)
+        {
+            AdminActionResponsePayload response;
+            try
+            {
+                var payload = Packet.Unpack<SaveProductRequestPayload>(packet.BodyBytes!);
+                if (payload == null || payload.Id == Guid.Empty || string.IsNullOrWhiteSpace(payload.Name) || payload.Price < 0)
+                {
+                    response = new AdminActionResponsePayload { Success = false, Message = "Thông tin món cập nhật không hợp lệ." };
+                }
+                else
+                {
+                    bool updated = await _productRepository.UpdateProductAsync(payload);
+                    response = new AdminActionResponsePayload
+                    {
+                        Success = updated,
+                        Message = updated ? "Cập nhật thông tin món thành công." : "Không tìm thấy món cần sửa."
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                response = new AdminActionResponsePayload { Success = false, Message = $"Lỗi khi cập nhật món: {ex.Message}" };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_UpdateProductResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
+        }
+
+        public async Task HandleDeleteProductAsync(NetworkStream stream, Packet packet)
+        {
+            AdminActionResponsePayload response;
+            try
+            {
+                var payload = Packet.Unpack<DeleteProductRequestPayload>(packet.BodyBytes!);
+                if (payload == null || payload.Id == Guid.Empty)
+                {
+                    response = new AdminActionResponsePayload { Success = false, Message = "Mã món cần xóa không hợp lệ." };
+                }
+                else
+                {
+                    var result = await _productRepository.DeleteProductAsync(payload.Id);
+                    response = new AdminActionResponsePayload
+                    {
+                        Success = result.Success,
+                        Message = result.Message
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                response = new AdminActionResponsePayload { Success = false, Message = $"Lỗi khi xóa món: {ex.Message}" };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_DeleteProductResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
         }
     }
 }
