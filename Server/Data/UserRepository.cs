@@ -19,7 +19,7 @@ namespace Server.Data
                 using var connection = DbConnectionFactory.GetConnection();
                 await connection.OpenAsync();
 
-                using var command = new SqlCommand("SELECT Name, Email, PasswordHashed, Salt, Role FROM Users WHERE PhoneNumber = @phoneNumber", connection);
+                using var command = new SqlCommand("SELECT Id, Name, Email, PasswordHashed, Salt, Role FROM Users WHERE PhoneNumber = @phoneNumber", connection);
 
                 command.Parameters.AddWithValue("@phoneNumber", phoneNumber);
 
@@ -27,11 +27,12 @@ namespace Server.Data
 
                 if (await reader.ReadAsync()) return new User
                 {
-                    Name = reader.GetString(0),
-                    Email = reader.GetString(1),
-                    PasswordHashed = reader.GetString(2),
-                    Salt = reader.GetString(3),
-                    Role = reader.GetInt32(4)
+                    Id = reader.GetGuid(0),
+                    Name = reader.GetString(1),
+                    Email = reader.GetString(2),
+                    PasswordHashed = reader.GetString(3),
+                    Salt = reader.GetString(4),
+                    Role = reader.GetInt32(5)
                 };
 
                 return null;
