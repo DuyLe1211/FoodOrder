@@ -166,7 +166,7 @@
             flpFoodList.Size = new Size(902, 458);
             flpFoodList.TabIndex = 2;
             // 
-            // Menu
+            // CustomerForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -174,7 +174,7 @@
             Controls.Add(flpFoodList);
             Controls.Add(pnlOrder);
             Controls.Add(pnlHeader);
-            Name = "Menu";
+            Name = "CustomerForm";
             Text = "Menu";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
