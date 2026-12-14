@@ -11,7 +11,7 @@ namespace Client.Services
 {
     public class AuthService
     {
-        public async Task<bool> LogInAsync(ClientSocket clientSocket, string phoneNumber, string password)
+        public async Task<LogInResponsePayload?> LogInAsync(ClientSocket clientSocket, string phoneNumber, string password)
         {
             var payload = new LogInRequestPayload
             {
@@ -23,11 +23,11 @@ namespace Client.Services
 
             var stream = clientSocket.GetStream();
 
-            if (stream == null) return false;
+            if (stream == null) return null;
 
             var tcs = new TaskCompletionSource<Packet>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            if (!clientSocket.Pending.TryAdd(MessageType.S2C_LoginResponse, tcs)) return false;
+            if (!clientSocket.Pending.TryAdd(MessageType.S2C_LoginResponse, tcs)) return null;
 
             await PacketStream.WriteAsync(stream, request);
 
@@ -39,9 +39,46 @@ namespace Client.Services
             }
             catch
             {
-                Debug.WriteLine("I'm failed");
-                Debug.WriteLine("I'm failed");
-                Debug.WriteLine("I'm failed");
+                return null;
+            }
+            finally
+            {
+                clientSocket.Pending.TryRemove(MessageType.S2C_LoginResponse, out _);
+            }
+
+            return Packet.Unpack<LogInResponsePayload>(packet.BodyBytes);
+        }
+
+        public async Task<bool> RegisterAsync(ClientSocket clientSocket, string phoneNumber, string password, string name, string email)
+        {
+            var payload = new RegisterRequestPayload
+            {
+                PhoneNumber = phoneNumber,
+                Password = password,
+                Name = name,
+                Email = email
+            };
+
+            var request = Packet.Pack<RegisterRequestPayload>(MessageType.C2S_RegisterRequest, payload);
+
+            var stream = clientSocket.GetStream();
+
+            if (stream == null) return false;
+
+            var tcs = new TaskCompletionSource<Packet>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            if (!clientSocket.Pending.TryAdd(MessageType.S2C_RegisterResponse, tcs)) return false;
+
+            await PacketStream.WriteAsync(stream, request);
+
+            Packet packet = new Packet(MessageType.S2C_RegisterResponse);
+
+            try
+            {
+                packet = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            catch
+            {
                 return false;
             }
             finally
@@ -49,11 +86,10 @@ namespace Client.Services
                 clientSocket.Pending.TryRemove(MessageType.S2C_LoginResponse, out _);
             }
 
-            Debug.WriteLine(Encoding.UTF8.GetString(packet.BodyBytes));
-            Debug.WriteLine(Encoding.UTF8.GetString(packet.BodyBytes));
-            Debug.WriteLine(Encoding.UTF8.GetString(packet.BodyBytes));
+            if (packet.BodyBytes == null) return false;
+            var body = Packet.Unpack<RegisterResponsePayload>(packet.BodyBytes);
 
-            return true;
+            return body.Success;
         }
     }
 }

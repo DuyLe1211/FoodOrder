@@ -2,6 +2,7 @@
 using Shared.Protocol;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -12,6 +13,7 @@ namespace Server.Network
     public class ServerListener
     {
         public event EventHandler<PacketReceivedEventArgs> PacketReceived;
+        private static List<ClientSession> _sessions = new List<ClientSession>();
         private readonly string _ip;
         private readonly int _port;
         private readonly RequestHandler _handler;
@@ -59,6 +61,9 @@ namespace Server.Network
                     var clientSession = new ClientSession(client, _handler);
 
                     clientSession.SessionPacketReceived += OnSessionPacketReceived;
+                    clientSession.Disconnected += OnCLientSessionDisconnected;
+
+                    _sessions.Add(clientSession);
 
                     _ = Task.Run(() => clientSession.RunSessionAsync(token));
                 }
@@ -67,6 +72,21 @@ namespace Server.Network
             {
                 ShutDown();
             }
+        }
+
+        public async static Task BroadcastAsync(byte[] packetBytes)
+        {
+            foreach (var session in _sessions)
+            {
+                await PacketStream.WriteAsync(session.GetStream(), packetBytes);
+            }
+        }
+
+        private void OnCLientSessionDisconnected(object? sender, EventArgs e)
+        {
+            var clientSession = (ClientSession)sender!;
+
+            _sessions.Remove(clientSession);
         }
 
         private void OnSessionPacketReceived(object? sender, PacketReceivedEventArgs e)

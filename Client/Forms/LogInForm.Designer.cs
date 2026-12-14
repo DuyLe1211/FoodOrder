@@ -31,39 +31,63 @@
             txtPhoneNumber = new TextBox();
             txtPassword = new TextBox();
             btnLogIn = new Button();
+            lblPhoneNumber = new Label();
+            lblPassword = new Label();
             SuspendLayout();
             // 
             // txtPhoneNumber
             // 
-            txtPhoneNumber.Location = new Point(102, 63);
+            txtPhoneNumber.BorderStyle = BorderStyle.FixedSingle;
+            txtPhoneNumber.Location = new Point(189, 51);
             txtPhoneNumber.Name = "txtPhoneNumber";
-            txtPhoneNumber.Size = new Size(374, 27);
+            txtPhoneNumber.Size = new Size(305, 27);
             txtPhoneNumber.TabIndex = 0;
             txtPhoneNumber.Text = "0900000001";
             // 
             // txtPassword
             // 
-            txtPassword.Location = new Point(102, 133);
+            txtPassword.BorderStyle = BorderStyle.FixedSingle;
+            txtPassword.Location = new Point(189, 132);
             txtPassword.Name = "txtPassword";
-            txtPassword.Size = new Size(374, 27);
+            txtPassword.Size = new Size(305, 27);
             txtPassword.TabIndex = 1;
             txtPassword.Text = "zD0XZAEhGqK06easn37e+dlULUvyKYSxucYjzGmyKII=";
             // 
             // btnLogIn
             // 
-            btnLogIn.Location = new Point(102, 212);
+            btnLogIn.Location = new Point(400, 205);
             btnLogIn.Name = "btnLogIn";
             btnLogIn.Size = new Size(94, 29);
             btnLogIn.TabIndex = 2;
-            btnLogIn.Text = "Log In";
+            btnLogIn.Text = "Đăng Nhập";
             btnLogIn.UseVisualStyleBackColor = true;
             btnLogIn.Click += btnLogIn_Click;
+            // 
+            // lblPhoneNumber
+            // 
+            lblPhoneNumber.AutoSize = true;
+            lblPhoneNumber.Location = new Point(46, 54);
+            lblPhoneNumber.Name = "lblPhoneNumber";
+            lblPhoneNumber.Size = new Size(119, 20);
+            lblPhoneNumber.TabIndex = 3;
+            lblPhoneNumber.Text = "SĐT Đăng Nhập:";
+            // 
+            // lblPassword
+            // 
+            lblPassword.AutoSize = true;
+            lblPassword.Location = new Point(46, 135);
+            lblPassword.Name = "lblPassword";
+            lblPassword.Size = new Size(75, 20);
+            lblPassword.TabIndex = 4;
+            lblPassword.Text = "Mật Khẩu:";
             // 
             // LogInForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(643, 450);
+            ClientSize = new Size(554, 273);
+            Controls.Add(lblPassword);
+            Controls.Add(lblPhoneNumber);
             Controls.Add(btnLogIn);
             Controls.Add(txtPassword);
             Controls.Add(txtPhoneNumber);
@@ -78,5 +102,7 @@
         private TextBox txtPhoneNumber;
         private TextBox txtPassword;
         private Button btnLogIn;
+        private Label lblPhoneNumber;
+        private Label lblPassword;
     }
 }

@@ -1,0 +1,100 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
+using Shared.DTOs.Admin;
+
+namespace Server.Data
+{
+    public class AdminProductRepository
+    {
+        public async Task<List<AdminProductDto>> GetAllProductsAsync()
+        {
+            var list = new List<AdminProductDto>();
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
+
+            string sql = "SELECT Id, Name, Description, Price FROM Products ORDER BY Name ASC";
+            using var cmd = new SqlCommand(sql, conn);
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                list.Add(new AdminProductDto
+                {
+                    Id = reader.GetGuid(reader.GetOrdinal("Id")),
+                    Name = reader.GetString(reader.GetOrdinal("Name")),
+                    Description = reader.IsDBNull(reader.GetOrdinal("Description"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("Description")),
+                    Price = reader.GetDecimal(reader.GetOrdinal("Price"))
+                });
+            }
+            return list;
+        }
+
+        public async Task<bool> AddProductAsync(SaveProductRequestPayload payload)
+        {
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
+
+            string sql = @"
+                INSERT INTO Products (Id, Name, Description, Price)
+                VALUES (@Id, @Name, @Description, @Price)";
+
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Id", Guid.NewGuid());
+            cmd.Parameters.AddWithValue("@Name", payload.Name.Trim());
+            cmd.Parameters.AddWithValue("@Description",
+                string.IsNullOrWhiteSpace(payload.Description) ? DBNull.Value : payload.Description.Trim());
+            cmd.Parameters.AddWithValue("@Price", payload.Price);
+
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        public async Task<bool> UpdateProductAsync(SaveProductRequestPayload payload)
+        {
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
+
+            string sql = @"
+                UPDATE Products
+                SET Name = @Name, Description = @Description, Price = @Price
+                WHERE Id = @Id";
+
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Id", payload.Id);
+            cmd.Parameters.AddWithValue("@Name", payload.Name.Trim());
+            cmd.Parameters.AddWithValue("@Description",
+                string.IsNullOrWhiteSpace(payload.Description) ? DBNull.Value : payload.Description.Trim());
+            cmd.Parameters.AddWithValue("@Price", payload.Price);
+
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        public async Task<(bool Success, string Message)> DeleteProductAsync(Guid productId)
+        {
+            try
+            {
+                using var conn = DbConnectionFactory.GetConnection();
+                await conn.OpenAsync();
+
+                string sql = "DELETE FROM Products WHERE Id = @Id";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@Id", productId);
+
+                int rows = await cmd.ExecuteNonQueryAsync();
+                return rows > 0
+                    ? (true, "Đã xóa món khỏi thực đơn.")
+                    : (false, "Không tìm thấy món cần xóa.");
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                return (false, "Không thể xóa món này vì đã có khách từng đặt trong lịch sử đơn hàng!");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Lỗi SQL khi xóa món: {ex.Message}");
+            }
+        }
+    }
+}

@@ -11,6 +11,8 @@ namespace Client.Network
 {
     public class ClientSocket
     {
+        public event Action? MenuUpdated;
+        public event Action? OrderUpdated;
         public ConcurrentDictionary<MessageType, TaskCompletionSource<Packet>> Pending;
         private string _ip;
         private int _port;
@@ -30,21 +32,24 @@ namespace Client.Network
         {
             return _stream;
         }
-        
+
         public async Task ConnectAsync()
         {
-            _client = new TcpClient();
-            try
+            for (int attempt = 1; attempt <= 10; attempt++)
             {
-                await _client.ConnectAsync(_ip, _port);
-
-                _stream = _client.GetStream();
-
-                _ = Task.Run(() => ReceiveLoopAsync());
-            }
-            catch
-            {
-                Disconnect();
+                try
+                {
+                    _client = new TcpClient();
+                    await _client.ConnectAsync(_ip, _port);
+                    _stream = _client.GetStream();
+                    _ = Task.Run(() => ReceiveLoopAsync());
+                    return;
+                }
+                catch
+                {
+                    Disconnect();
+                    await Task.Delay(300);
+                }
             }
         }
 
@@ -56,9 +61,28 @@ namespace Client.Network
                 var packet = await PacketStream.ReadPacketAsync(_stream);
                 if (packet.Type == MessageType.ERR_ConnectionClosed) break;
 
+                if ((int)packet.Type > 8000 && (int)packet.Type < 9000)
+                {
+                    HandleEventFromServer(packet.Type);
+                }
+
                 if (Pending.TryRemove(packet.Type, out var box)) box.TrySetResult(packet);
             }
             Disconnect();
+        }
+
+        private void HandleEventFromServer(MessageType eventType)
+        {
+            switch (eventType)
+            {
+                case MessageType.EVT_MenuUpdated:
+                    MenuUpdated?.Invoke();
+                    break;
+
+                case MessageType.EVT_OrderUpdated:
+                    OrderUpdated?.Invoke();
+                    break;
+            }
         }
 
         public void Disconnect()

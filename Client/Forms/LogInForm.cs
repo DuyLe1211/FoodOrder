@@ -1,7 +1,7 @@
+using Client.Forms;
 using Client.Network;
 using Client.Services;
-using System.Net.Security;
-using System.Text.Json.Serialization;
+using System.Diagnostics;
 
 namespace Client
 {
@@ -9,7 +9,8 @@ namespace Client
     {
         AuthService _authService;
         ClientSocket _clientSocket;
-        public LogInForm(AuthService authService, ClientSocket clientSocket)
+
+        public LogInForm(ClientSocket clientSocket, AuthService authService)
         {
             InitializeComponent();
             _authService = authService;
@@ -19,7 +20,31 @@ namespace Client
         private async void btnLogIn_Click(object sender, EventArgs e)
         {
             var stream = _clientSocket.GetStream();
-            if (stream != null) await _authService.LogInAsync(_clientSocket, txtPhoneNumber.Text, txtPassword.Text);
+            if (stream != null)
+            {
+                var response = await _authService.LogInAsync(_clientSocket, txtPhoneNumber.Text, txtPassword.Text);
+                if (response != null && response.User != null)
+                {
+                    Debug.WriteLine(response.User.Role.ToString());
+                    switch (response.User.Role)
+                    {
+                        case 0:
+                            var adminForm = new OrderManagementForm(_clientSocket);
+                            adminForm.Show();
+                            Hide();
+                            break;
+                        case 1:
+                            var customerForm = new CustomerForm(_clientSocket);
+                            customerForm.Show();
+                            Hide();
+                            break;
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Đăng nhập thất bại! Vui lòng kiểm tra lại số điện thoại hoặc mật khẩu.");
+                }
+            }
         }
     }
 }

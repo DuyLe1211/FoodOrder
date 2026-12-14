@@ -45,7 +45,25 @@ namespace Shared.Protocol
             Buffer.BlockCopy(bodyBytes, 0, packetBytes, 6, bodyLength);
 
             return packetBytes;
-        } 
+        }
+
+        public static byte[] Pack(MessageType type)
+        {
+            int bodyLength = 0;
+
+            var packetBytes = new byte[6];
+
+            var bodyLengthBytes = new byte[4];
+            BinaryPrimitives.WriteInt32LittleEndian(bodyLengthBytes, bodyLength);
+
+            var typeBytes = new byte[2];
+            BinaryPrimitives.WriteInt16LittleEndian(typeBytes, (short)type);
+
+            Buffer.BlockCopy(typeBytes, 0, packetBytes, 0, 2);
+            Buffer.BlockCopy(bodyLengthBytes, 0, packetBytes, 2, 4);
+
+            return packetBytes;
+        }
 
         public static T? Unpack<T>(byte[] bodyBytes)
         {
