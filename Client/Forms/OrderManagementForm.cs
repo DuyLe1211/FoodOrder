@@ -3,6 +3,8 @@ using Shared.DTOs.Admin;
 using Shared.Models;
 using Shared.Protocol;
 using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -13,6 +15,15 @@ namespace Client.Forms
     {
         private readonly ClientSocket _clientSocket;
         private bool _isLoggingOut = false;
+        private readonly List<KhachHangHienThi> _danhSachKhachHangGoc = new();
+
+        private sealed class KhachHangHienThi
+        {
+            public string Id { get; set; } = "";
+            public string Ten { get; set; } = "";
+            public string SoDienThoai { get; set; } = "";
+            public string Email { get; set; } = "";
+        }
 
         public OrderManagementForm() : this(null!)
         {
@@ -59,8 +70,18 @@ namespace Client.Forms
                 dgvMonAn.Columns.Add("MoTa", "Mô tả");
             }
 
+            if (dgvKhachHang.Columns.Count == 0)
+            {
+                dgvKhachHang.Columns.Add("Id", "Mã KH");
+                dgvKhachHang.Columns["Id"]!.Visible = false;
+                dgvKhachHang.Columns.Add("Ten", "Tên khách hàng");
+                dgvKhachHang.Columns.Add("SoDienThoai", "Số điện thoại");
+                dgvKhachHang.Columns.Add("Email", "Email");
+            }
+
             DatLaiTrangThaiNutDonCho(false);
             DatLaiTrangThaiNutDonXuLy(OrderStatus.Pending, false);
+            LocDanhSachKhachHang();
         }
 
         private async Task<TResponse?> GuiVaNhanPacketAsync<TRequest, TResponse>(
@@ -214,7 +235,145 @@ namespace Client.Forms
             await CapNhatTrangThaiDonAsync(txtMaDonXuLy.Text, txtTrangThaiXuLy.Text, OrderStatus.Completed);
         }
 
-        private async Task CapNhatTrangThaiDonAsync(string maDonText, string trangThaiHienTaiText, OrderStatus trangThaiMoi)
+        private async void btnHuyDon_Click(object sender, EventArgs e)
+        {
+            if (!Guid.TryParse(txtMaDonXuLy.Text.Trim(), out _))
+            {
+                MessageBox.Show("Vui lòng chọn một đơn hàng hợp lệ trong danh sách!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string? lyDoHuy = MoHopThoaiChonLyDoHuy();
+            if (string.IsNullOrWhiteSpace(lyDoHuy)) return;
+
+            await CapNhatTrangThaiDonAsync(txtMaDonXuLy.Text, txtTrangThaiXuLy.Text, OrderStatus.Cancelled, lyDoHuy);
+        }
+
+        private string? MoHopThoaiChonLyDoHuy()
+        {
+            using var dialog = new Form
+            {
+                Text = "Chọn lý do hủy đơn",
+                Size = new Size(440, 290),
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+
+            var lblChon = new Label
+            {
+                Text = "Lý do hủy đơn:",
+                Location = new Point(18, 18),
+                AutoSize = true
+            };
+
+            var cboLyDo = new ComboBox
+            {
+                Location = new Point(18, 44),
+                Width = 386,
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            cboLyDo.Items.AddRange(new object[]
+            {
+                "Hết món / thiếu nguyên liệu",
+                "Khách hàng yêu cầu hủy đơn",
+                "Không liên hệ được với khách hàng",
+                "Địa chỉ giao hàng ngoài phạm vi hỗ trợ",
+                "Khác"
+            });
+            cboLyDo.SelectedIndex = 0;
+
+            var lblKhac = new Label
+            {
+                Text = "Lý do cụ thể (bắt buộc khi chọn \"Khác\", tối đa 100 ký tự):",
+                Location = new Point(18, 82),
+                AutoSize = true
+            };
+
+            var txtLyDoKhac = new TextBox
+            {
+                Location = new Point(18, 108),
+                Size = new Size(386, 76),
+                Multiline = true,
+                ScrollBars = ScrollBars.Vertical,
+                MaxLength = 100,
+                Enabled = false
+            };
+
+            cboLyDo.SelectedIndexChanged += (_, _) =>
+            {
+                bool chonKhac = cboLyDo.SelectedItem?.ToString() == "Khác";
+                txtLyDoKhac.Enabled = chonKhac;
+                if (chonKhac)
+                {
+                    txtLyDoKhac.Focus();
+                }
+                else
+                {
+                    txtLyDoKhac.Clear();
+                }
+            };
+
+            var btnDongY = new Button
+            {
+                Text = "Đồng ý",
+                Location = new Point(214, 200),
+                Size = new Size(90, 34)
+            };
+
+            var btnDong = new Button
+            {
+                Text = "Đóng",
+                Location = new Point(314, 200),
+                Size = new Size(90, 34),
+                DialogResult = DialogResult.Cancel
+            };
+
+            string? ketQua = null;
+            btnDongY.Click += (_, _) =>
+            {
+                string luaChon = cboLyDo.SelectedItem?.ToString() ?? "";
+                if (luaChon == "Khác")
+                {
+                    string cuThe = txtLyDoKhac.Text.Trim();
+                    if (string.IsNullOrEmpty(cuThe))
+                    {
+                        MessageBox.Show("Vui lòng nhập lý do hủy cụ thể!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtLyDoKhac.Focus();
+                        return;
+                    }
+                    ketQua = cuThe;
+                }
+                else
+                {
+                    ketQua = luaChon;
+                }
+
+                dialog.DialogResult = DialogResult.OK;
+                dialog.Close();
+            };
+
+            dialog.Controls.AddRange(new Control[]
+            {
+                lblChon,
+                cboLyDo,
+                lblKhac,
+                txtLyDoKhac,
+                btnDongY,
+                btnDong
+            });
+            dialog.AcceptButton = btnDongY;
+            dialog.CancelButton = btnDong;
+
+            return dialog.ShowDialog(this) == DialogResult.OK ? ketQua : null;
+        }
+
+        private async Task CapNhatTrangThaiDonAsync(
+            string maDonText,
+            string trangThaiHienTaiText,
+            OrderStatus trangThaiMoi,
+            string? adminNote = null)
         {
             if (!Guid.TryParse(maDonText?.Trim(), out Guid orderId))
             {
@@ -228,7 +387,8 @@ namespace Client.Forms
             {
                 OrderId = orderId,
                 CurrentStatus = (int)trangThaiHienTai,
-                NewStatus = (int)trangThaiMoi
+                NewStatus = (int)trangThaiMoi,
+                AdminNote = adminNote
             };
 
             var response = await GuiVaNhanPacketAsync<UpdateOrderStatusRequestPayload, AdminActionResponsePayload>(
@@ -244,8 +404,11 @@ namespace Client.Forms
                 return;
             }
 
-            MessageBox.Show($"Đơn hàng đã chuyển sang trạng thái: {ChuyenTrangThaiSangChu(trangThaiMoi)}",
-                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            string thongBao = string.IsNullOrWhiteSpace(adminNote)
+                ? $"Đơn hàng đã chuyển sang trạng thái: {ChuyenTrangThaiSangChu(trangThaiMoi)}"
+                : $"Đơn hàng đã chuyển sang trạng thái: {ChuyenTrangThaiSangChu(trangThaiMoi)}\nLý do (Admin Note): {adminNote}";
+
+            MessageBox.Show(thongBao, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             await TaiDanhSachDonHangTuServerAsync();
         }
@@ -405,6 +568,58 @@ namespace Client.Forms
         }
 
         // =========================================================
+        // 4. TAB QUẢN LÝ KHÁCH HÀNG
+        // =========================================================
+
+        private void txtTimKhachHang_TextChanged(object sender, EventArgs e)
+        {
+            LocDanhSachKhachHang();
+        }
+
+        private void LocDanhSachKhachHang()
+        {
+            string tuKhoa = txtTimKhachHang.Text.Trim();
+            var ketQua = string.IsNullOrEmpty(tuKhoa)
+                ? _danhSachKhachHangGoc
+                : _danhSachKhachHangGoc.Where(kh =>
+                    kh.Ten.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                    kh.SoDienThoai.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            dgvKhachHang.Rows.Clear();
+            foreach (var kh in ketQua)
+            {
+                dgvKhachHang.Rows.Add(kh.Id, kh.Ten, kh.SoDienThoai, kh.Email);
+            }
+
+            txtTenKhachHang.Clear();
+            txtSdtKhachHang.Clear();
+            txtEmailKhachHang.Clear();
+            btnXemChiTietKhachHang.Enabled = false;
+        }
+
+        private void dgvKhachHang_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            DataGridViewRow row = dgvKhachHang.Rows[e.RowIndex];
+            txtTenKhachHang.Text = row.Cells["Ten"].Value?.ToString();
+            txtSdtKhachHang.Text = row.Cells["SoDienThoai"].Value?.ToString();
+            txtEmailKhachHang.Text = row.Cells["Email"].Value?.ToString();
+            btnXemChiTietKhachHang.Enabled = true;
+        }
+
+        private void btnXemChiTietKhachHang_Click(object sender, EventArgs e)
+        {
+            if (dgvKhachHang.CurrentRow == null) return;
+
+            string maKh = dgvKhachHang.CurrentRow.Cells["Id"].Value?.ToString() ?? "";
+            string tenKh = dgvKhachHang.CurrentRow.Cells["Ten"].Value?.ToString() ?? "";
+
+            // TODO: Mở form chi tiết khách hàng của Duy Minh và truyền maKh vào đây
+            MessageBox.Show($"Đã chọn khách hàng: {tenKh} (ID: {maKh})", "Chi tiết khách hàng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // =========================================================
         // HÀM HỖ TRỢ & ĐĂNG XUẤT
         // =========================================================
 
@@ -468,6 +683,7 @@ namespace Client.Forms
         {
             btnGiaoHang.Enabled = hasSelection && status == OrderStatus.Confirmed;
             btnHoanThanh.Enabled = hasSelection && (status == OrderStatus.Confirmed || status == OrderStatus.Delivering);
+            btnHuyDon.Enabled = hasSelection && (status == OrderStatus.Confirmed || status == OrderStatus.Delivering);
         }
 
         private void btnDangXuat_Click(object sender, EventArgs e)
@@ -506,7 +722,7 @@ namespace Client.Forms
             OrderStatus.Confirmed => "Đã xác nhận",
             OrderStatus.Delivering => "Đang giao",
             OrderStatus.Completed => "Hoàn thành",
-            OrderStatus.Cancelled => "Từ chối",
+            OrderStatus.Cancelled => "Bị hủy",
             _ => "Không xác định"
         };
 
@@ -516,7 +732,7 @@ namespace Client.Forms
             "Đã xác nhận" => OrderStatus.Confirmed,
             "Đang giao" => OrderStatus.Delivering,
             "Hoàn thành" => OrderStatus.Completed,
-            "Từ chối" => OrderStatus.Cancelled,
+            "Bị hủy" or "Từ chối" => OrderStatus.Cancelled,
             _ => OrderStatus.Pending
         };
     }
