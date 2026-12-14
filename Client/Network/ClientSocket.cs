@@ -11,6 +11,8 @@ namespace Client.Network
 {
     public class ClientSocket
     {
+        public event Action? MenuUpdated;
+        public event Action? OrderUpdated;
         public ConcurrentDictionary<MessageType, TaskCompletionSource<Packet>> Pending;
         private string _ip;
         private int _port;
@@ -59,9 +61,28 @@ namespace Client.Network
                 var packet = await PacketStream.ReadPacketAsync(_stream);
                 if (packet.Type == MessageType.ERR_ConnectionClosed) break;
 
+                if ((int)packet.Type > 8000 && (int)packet.Type < 9000)
+                {
+                    HandleEventFromServer(packet.Type);
+                }
+
                 if (Pending.TryRemove(packet.Type, out var box)) box.TrySetResult(packet);
             }
             Disconnect();
+        }
+
+        private void HandleEventFromServer(MessageType eventType)
+        {
+            switch (eventType)
+            {
+                case MessageType.EVT_MenuUpdated:
+                    MenuUpdated?.Invoke();
+                    break;
+
+                case MessageType.EVT_OrderUpdated:
+                    OrderUpdated?.Invoke();
+                    break;
+            }
         }
 
         public void Disconnect()
