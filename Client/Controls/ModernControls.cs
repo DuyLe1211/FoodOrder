@@ -503,6 +503,24 @@ namespace Client.Controls
     public class ModernInputBox : RoundedPanel
     {
         private readonly TextBox _textBox;
+        private bool _isPassword;
+        private bool _revealed;
+
+        [DefaultValue(false)]
+        public bool IsPassword
+        {
+            get => _isPassword;
+            set
+            {
+                _isPassword = value;
+                ApplyMask();
+            }
+        }
+
+        private void ApplyMask()
+        {
+            _textBox.PasswordChar = (_isPassword && !_revealed) ? '*' : '\0';
+        }
         private Color _defaultBorderColor = Color.FromArgb(221, 213, 202);
         private Color _focusBorderColor = Color.FromArgb(44, 24, 16);
 
