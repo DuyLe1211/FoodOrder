@@ -15,9 +15,12 @@ namespace Client.Services
             _clientSocket = clientSocket;
         }
 
-        public async Task<GetOrdersResponsePayload?> GetMyOrdersAsync()
+        public async Task<GetOrdersResponsePayload?> GetMyOrdersAsync(Guid? userId)
         {
-            var payload = new GetOrdersRequestPayload();
+            var payload = new GetOrdersRequestPayload
+            {
+                UserId = userId
+            };
             var request = Packet.Pack(MessageType.C2S_GetOrdersRequest, payload);
             var stream = _clientSocket.GetStream();
             if (stream == null) return null;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Client.Controls;
@@ -6,6 +7,7 @@ using Client.Network;
 using Client.Services;
 using Shared.DTOs.Menu;
 using Shared.DTOs.Orders;
+using Shared.Models;
 
 namespace Client.Forms
 {
@@ -15,11 +17,13 @@ namespace Client.Forms
         private readonly MenuService _menuService;
         private readonly CartService _cartService;
         private readonly OrderService _orderService;
+        private readonly AuthService _authSevice;
+        private readonly User _currentUser;
 
         private bool _isOrdersExpanded = true;
         private readonly int _orderPanelExpandedHeight;
 
-        public CustomerForm(ClientSocket clientSocket, string userName = "Khách hàng")
+        public CustomerForm(ClientSocket clientSocket, User currentUser, string userName = "Khách hàng")
         {
             InitializeComponent();
 
@@ -27,6 +31,10 @@ namespace Client.Forms
             _menuService = new MenuService(_clientSocket);
             _cartService = new CartService();
             _orderService = new OrderService(_clientSocket);
+            _authSevice = new AuthService();
+            _currentUser = currentUser;
+            _clientSocket.MenuUpdated += OnMenuUpdated;
+            _clientSocket.OrderUpdated += OnOrderUpdated;
 
             _orderPanelExpandedHeight = pnlOrder.Height;
             lblUserName.Text = userName;
@@ -43,6 +51,14 @@ namespace Client.Forms
         {
             await LoadMenuAsync();
             await LoadOrdersAsync();
+        }
+        private void OnMenuUpdated()
+        {
+            BeginInvoke(async () => await LoadMenuAsync());
+        }
+        private void OnOrderUpdated()
+        {
+            BeginInvoke(async () => await LoadOrdersAsync());
         }
 
         private async Task LoadMenuAsync()
@@ -88,7 +104,7 @@ namespace Client.Forms
         {
             flpList.Controls.Clear();
 
-            var response = await _orderService.GetMyOrdersAsync();
+            var response = await _orderService.GetMyOrdersAsync(_currentUser.Id);
             if (response == null || !response.Success) return;
 
             foreach (var order in response.Orders)
@@ -97,6 +113,28 @@ namespace Client.Forms
                 row.OrderClicked += OpenOrderDetail;
                 flpList.Controls.Add(row);
             }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            UpdateCenteredPadding();
+            base.OnLoad(e);
+        }
+
+        private void CustomerForm_Resize(object? sender, EventArgs e)
+        {
+            UpdateCenteredPadding();
+        }
+
+        // Giữ nội dung ở giữa form với chiều rộng tối đa ~1080px khi phóng to (giống CartForm).
+        private void UpdateCenteredPadding()
+        {
+            float dpiScale = Math.Max(1f, DeviceDpi / 96f);
+            int maxContentWidth = (int)(1080 * dpiScale);
+            int sidePad = Math.Max((int)(22 * dpiScale), (ClientSize.Width - maxContentWidth) / 2);
+
+            pnlHeader.Padding = new Padding(sidePad, 12, sidePad, 12);
+            pnlBody.Padding = new Padding(sidePad, 16, sidePad, 16);
         }
 
         private void BtnX_Click(object? sender, EventArgs e)
@@ -109,24 +147,16 @@ namespace Client.Forms
 
         private void OpenCart_Click(object? sender, EventArgs e)
         {
-            // TODO: Mở comment khi nhóm có CartForm
-            // using var cartForm = new CartForm(_clientSocket, _cartService);
-            // cartForm.ShowDialog();
-            // UpdateCartBadge();
-            // _ = LoadOrdersAsync();
-
-            MessageBox.Show(
-                $"Giỏ hàng hiện có {_cartService.TotalQuantity} món (Tạm tính: {_cartService.TotalAmount:N0} VNĐ).",
-                "Giỏ hàng",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+             using var cartForm = new CartForm(_cartService, _orderService, _currentUser.Id);
+            cartForm.ShowDialog();
+            UpdateCartBadge();
+            _ = LoadOrdersAsync();
         }
 
         private void OpenOrderDetail(OrderSummaryDto order)
         {
-            // TODO: Mở comment khi nhóm có OrderDetailForm
-            // using var detailForm = new OrderDetailForm(_clientSocket, order.Id);
-            // detailForm.ShowDialog();
+            using var detailForm = new OrderDetailForm(_clientSocket, order.Id);
+            detailForm.ShowDialog();
 
             MessageBox.Show(
                 $"Mã đơn: {order.Id}\nTổng tiền: {order.TotalAmount:N0} VNĐ",
@@ -147,11 +177,10 @@ namespace Client.Forms
 
             _cartService.Clear();
 
-            // TODO: Khi ghép với LogInForm, mở comment khối dưới (tùy cách nhóm mở form):
-            // Hide();
-            // var loginForm = new LogInForm(_clientSocket);
-            // loginForm.FormClosed += (s, args) => Close();
-            // loginForm.Show();
+            Hide();
+            var loginForm = new LogInForm(_clientSocket, _authSevice);
+            loginForm.FormClosed += (s, args) => Close();
+            loginForm.Show();
 
             Close();
         }
