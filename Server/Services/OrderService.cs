@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using Server.Data;
+using Server.Network;
 using Shared.DTOs.Admin;
 using Shared.DTOs.Orders;
 using Shared.Models;
@@ -23,6 +24,16 @@ namespace Server.Services
         {
             _orderRepository = orderRepository;
             _productRepository = new AdminProductRepository();
+        }
+
+        public async Task EmitOrderUpdatedSignal()
+        {
+            await ServerListener.BroadcastAsync(Packet.Pack(MessageType.EVT_OrderUpdated));
+        }
+
+        public async Task EmitMenuUpdatedSignal()
+        {
+            await ServerListener.BroadcastAsync(Packet.Pack(MessageType.EVT_MenuUpdated));
         }
 
         public async Task HandleCreateOrderAsync(NetworkStream stream, Packet packet)
@@ -48,6 +59,7 @@ namespace Server.Services
                 else
                 {
                     Guid newOrderId = _orderRepository.CreateOrder(payload);
+                    await EmitOrderUpdatedSignal();
                     response = new CreateOrderResponsePayload
                     {
                         Success = true,
@@ -166,6 +178,7 @@ namespace Server.Services
                     else
                     {
                         bool updated = await _orderRepository.UpdateOrderStatusAsync(payload.OrderId, newStatus);
+                        await EmitOrderUpdatedSignal();
                         response = new AdminActionResponsePayload
                         {
                             Success = updated,
@@ -222,6 +235,7 @@ namespace Server.Services
                 else
                 {
                     bool added = await _productRepository.AddProductAsync(payload);
+                    await EmitMenuUpdatedSignal();
                     response = new AdminActionResponsePayload
                     {
                         Success = added,
@@ -251,6 +265,7 @@ namespace Server.Services
                 else
                 {
                     bool updated = await _productRepository.UpdateProductAsync(payload);
+                    await EmitMenuUpdatedSignal();
                     response = new AdminActionResponsePayload
                     {
                         Success = updated,
@@ -280,6 +295,7 @@ namespace Server.Services
                 else
                 {
                     var result = await _productRepository.DeleteProductAsync(payload.Id);
+                    await EmitMenuUpdatedSignal();
                     response = new AdminActionResponsePayload
                     {
                         Success = result.Success,
