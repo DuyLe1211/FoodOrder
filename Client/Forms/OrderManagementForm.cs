@@ -287,7 +287,7 @@ namespace Client.Forms
 
             var lblKhac = new Label
             {
-                Text = "Lý do cụ thể B:",
+                Text = "Lý do cụ thể :",
                 Location = new Point(18, 82),
                 AutoSize = true
             };
