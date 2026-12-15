@@ -56,5 +56,17 @@ namespace Client
             }
             this.Show();
         }
+
+        private void llbForgotPassword_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            this.Hide();                       
+
+            using (var f = new ForgotPasswordForm(_clientSocket))
+            {
+                f.ShowDialog();                
+            }
+
+            this.Show();
+        }
     }
 }
