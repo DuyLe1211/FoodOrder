@@ -40,6 +40,7 @@ namespace Client.Forms
             KhoiTaoCauTrucBang();
             await TaiDanhSachDonHangTuServerAsync();
             await TaiDanhSachMonAnTuServerAsync();
+            await TaiDanhSachKhachHangTuServerAsync();
         }
 
         private void KhoiTaoCauTrucBang()
@@ -286,7 +287,7 @@ namespace Client.Forms
 
             var lblKhac = new Label
             {
-                Text = "Lý do cụ thể (bắt buộc khi chọn \"Khác\", tối đa 100 ký tự):",
+                Text = "Lý do cụ thể B:",
                 Location = new Point(18, 82),
                 AutoSize = true
             };
@@ -570,6 +571,36 @@ namespace Client.Forms
         // =========================================================
         // 4. TAB QUẢN LÝ KHÁCH HÀNG
         // =========================================================
+
+        private async Task TaiDanhSachKhachHangTuServerAsync()
+        {
+            var response = await GuiVaNhanPacketAsync<AdminActionResponsePayload, GetAdminCustomersResponsePayload>(
+                MessageType.C2S_GetAdminCustomersRequest,
+                MessageType.S2C_GetAdminCustomersResponse,
+                new AdminActionResponsePayload());
+
+            if (response == null) return;
+
+            if (!response.Success)
+            {
+                MessageBox.Show(response.Message, "Lỗi tải khách hàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _danhSachKhachHangGoc.Clear();
+            foreach (var customer in response.Customers)
+            {
+                _danhSachKhachHangGoc.Add(new KhachHangHienThi
+                {
+                    Id = customer.Id.ToString(),
+                    Ten = customer.FullName,
+                    SoDienThoai = customer.PhoneNumber,
+                    Email = customer.Email
+                });
+            }
+
+            LocDanhSachKhachHang();
+        }
 
         private void txtTimKhachHang_TextChanged(object sender, EventArgs e)
         {

@@ -43,5 +43,7 @@ namespace Shared.Protocol
         S2C_UpdateProductResponse = 2605,
         C2S_DeleteProductRequest = 1606,
         S2C_DeleteProductResponse = 2606,
+        C2S_GetAdminCustomersRequest = 1607,
+        S2C_GetAdminCustomersResponse = 2607,
     }
 }
