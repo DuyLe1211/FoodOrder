@@ -222,6 +222,32 @@ namespace Server.Services
             await PacketStream.WriteAsync(stream, bytes);
         }
 
+        public async Task HandleGetAdminCustomersAsync(NetworkStream stream)
+        {
+            GetAdminCustomersResponsePayload response;
+            try
+            {
+                var customers = await _productRepository.GetAllCustomersAsync();
+                response = new GetAdminCustomersResponsePayload
+                {
+                    Success = true,
+                    Message = "Tải danh sách khách hàng thành công.",
+                    Customers = customers
+                };
+            }
+            catch (Exception ex)
+            {
+                response = new GetAdminCustomersResponsePayload
+                {
+                    Success = false,
+                    Message = $"Lỗi tải danh sách khách hàng: {ex.Message}"
+                };
+            }
+
+            var bytes = Packet.Pack(MessageType.S2C_GetAdminCustomersResponse, response);
+            await PacketStream.WriteAsync(stream, bytes);
+        }
+
         public async Task HandleAddProductAsync(NetworkStream stream, Packet packet)
         {
             AdminActionResponsePayload response;

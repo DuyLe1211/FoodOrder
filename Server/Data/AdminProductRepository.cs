@@ -8,6 +8,33 @@ namespace Server.Data
 {
     public class AdminProductRepository
     {
+        public async Task<List<AdminCustomerDto>> GetAllCustomersAsync()
+        {
+            var list = new List<AdminCustomerDto>();
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
+
+            string sql = "SELECT Id, Name, PhoneNumber, Email FROM Users WHERE Role = 1 ORDER BY Name ASC";
+            using var cmd = new SqlCommand(sql, conn);
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                list.Add(new AdminCustomerDto
+                {
+                    Id = reader.GetGuid(reader.GetOrdinal("Id")),
+                    FullName = reader.IsDBNull(reader.GetOrdinal("Name"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("Name")),
+                    PhoneNumber = reader.IsDBNull(reader.GetOrdinal("PhoneNumber"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("PhoneNumber")),
+                    Email = reader.IsDBNull(reader.GetOrdinal("Email"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("Email"))
+                });
+            }
+            return list;
+        }
         public async Task<List<AdminProductDto>> GetAllProductsAsync()
         {
             var list = new List<AdminProductDto>();
