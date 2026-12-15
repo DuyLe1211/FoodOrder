@@ -69,6 +69,7 @@ namespace Client.Forms
                 dgvMonAn.Columns.Add("TenMon", "Tên món");
                 dgvMonAn.Columns.Add("GiaTien", "Giá tiền (VNĐ)");
                 dgvMonAn.Columns.Add("MoTa", "Mô tả");
+                dgvMonAn.Columns.Add("DuongDanAnh", "Đường dẫn ảnh");
             }
 
             if (dgvKhachHang.Columns.Count == 0)
@@ -440,7 +441,8 @@ namespace Client.Forms
                     product.Id.ToString(),
                     product.Name,
                     product.Price.ToString("0.##"),
-                    product.Description);
+                    product.Description,
+                    product.ImagePath);
             }
         }
 
@@ -452,6 +454,7 @@ namespace Client.Forms
             txtTenMon.Text = row.Cells["TenMon"].Value?.ToString();
             txtGiaTien.Text = row.Cells["GiaTien"].Value?.ToString();
             txtMoTaMon.Text = row.Cells["MoTa"].Value?.ToString();
+            txtDuongDanAnh.Text = row.Cells["DuongDanAnh"].Value?.ToString();
         }
 
         private async void btnThemMon_Click(object sender, EventArgs e)
@@ -462,7 +465,8 @@ namespace Client.Forms
             {
                 Name = tenMon,
                 Price = giaTien,
-                Description = moTa
+                Description = moTa,
+                ImagePath = txtDuongDanAnh.Text.Trim()
             };
 
             var response = await GuiVaNhanPacketAsync<SaveProductRequestPayload, AdminActionResponsePayload>(
@@ -505,7 +509,8 @@ namespace Client.Forms
                 Id = productId,
                 Name = tenMon,
                 Price = giaTien,
-                Description = moTa
+                Description = moTa,
+                ImagePath = txtDuongDanAnh.Text.Trim()
             };
 
             var response = await GuiVaNhanPacketAsync<SaveProductRequestPayload, AdminActionResponsePayload>(
@@ -682,6 +687,7 @@ namespace Client.Forms
             txtTenMon.Clear();
             txtGiaTien.Clear();
             txtMoTaMon.Clear();
+            txtDuongDanAnh.Clear();
             txtTenMon.Focus();
         }
 
@@ -766,5 +772,20 @@ namespace Client.Forms
             "Bị hủy" or "Từ chối" => OrderStatus.Cancelled,
             _ => OrderStatus.Pending
         };
+
+        private void btnChonAnh_Click(object sender, EventArgs e)
+        {
+            using var openFileDialog = new OpenFileDialog
+            {
+                Title = "Chọn hình ảnh món ăn",
+                Filter = "Tệp hình ảnh (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp|Tất cả tệp (*.*)|*.*",
+                Multiselect = false
+            };
+
+            if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+            {
+                txtDuongDanAnh.Text = openFileDialog.FileName;
+            }
+        }
     }
 }

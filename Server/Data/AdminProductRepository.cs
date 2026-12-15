@@ -14,7 +14,7 @@ namespace Server.Data
             using var conn = DbConnectionFactory.GetConnection();
             await conn.OpenAsync();
 
-            string sql = "SELECT Id, Name, Description, Price FROM Products ORDER BY Name ASC";
+            string sql = "SELECT Id, Name, Description, Price, ImagePath FROM Products ORDER BY Name ASC";
             using var cmd = new SqlCommand(sql, conn);
             using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
@@ -26,7 +26,10 @@ namespace Server.Data
                     Description = reader.IsDBNull(reader.GetOrdinal("Description"))
                         ? string.Empty
                         : reader.GetString(reader.GetOrdinal("Description")),
-                    Price = reader.GetDecimal(reader.GetOrdinal("Price"))
+                    Price = reader.GetDecimal(reader.GetOrdinal("Price")),
+                    ImagePath = reader.IsDBNull(reader.GetOrdinal("ImagePath"))
+                        ? string.Empty
+                        : reader.GetString(reader.GetOrdinal("ImagePath"))
                 });
             }
             return list;
@@ -38,8 +41,8 @@ namespace Server.Data
             await conn.OpenAsync();
 
             string sql = @"
-                INSERT INTO Products (Id, Name, Description, Price)
-                VALUES (@Id, @Name, @Description, @Price)";
+                INSERT INTO Products (Id, Name, Description, Price, ImagePath)
+                VALUES (@Id, @Name, @Description, @Price, @ImagePath)";
 
             using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@Id", Guid.NewGuid());
@@ -47,6 +50,8 @@ namespace Server.Data
             cmd.Parameters.AddWithValue("@Description",
                 string.IsNullOrWhiteSpace(payload.Description) ? DBNull.Value : payload.Description.Trim());
             cmd.Parameters.AddWithValue("@Price", payload.Price);
+            cmd.Parameters.AddWithValue("@ImagePath",
+                string.IsNullOrWhiteSpace(payload.ImagePath) ? DBNull.Value : payload.ImagePath.Trim());
 
             return await cmd.ExecuteNonQueryAsync() > 0;
         }
@@ -58,7 +63,7 @@ namespace Server.Data
 
             string sql = @"
                 UPDATE Products
-                SET Name = @Name, Description = @Description, Price = @Price
+                SET Name = @Name, Description = @Description, Price = @Price, ImagePath = @ImagePath
                 WHERE Id = @Id";
 
             using var cmd = new SqlCommand(sql, conn);
@@ -67,6 +72,8 @@ namespace Server.Data
             cmd.Parameters.AddWithValue("@Description",
                 string.IsNullOrWhiteSpace(payload.Description) ? DBNull.Value : payload.Description.Trim());
             cmd.Parameters.AddWithValue("@Price", payload.Price);
+            cmd.Parameters.AddWithValue("@ImagePath",
+                string.IsNullOrWhiteSpace(payload.ImagePath) ? DBNull.Value : payload.ImagePath.Trim());
 
             return await cmd.ExecuteNonQueryAsync() > 0;
         }
