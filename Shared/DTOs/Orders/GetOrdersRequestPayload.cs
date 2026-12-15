@@ -2,5 +2,6 @@
 {
     public class GetOrdersRequestPayload
     {
+        public Guid? UserId { get; set; }
     }
 }

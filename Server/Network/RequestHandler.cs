@@ -9,11 +9,13 @@ namespace Server.Network
     {
         private AuthService _authService;
         private OrderService _orderService;
+        private MenuService _menuService;
 
-        public RequestHandler(AuthService authService, OrderService orderService)
+        public RequestHandler(AuthService authService, OrderService orderService, MenuService menuService)
         {
             _authService = authService;
             _orderService = orderService;
+            _menuService = menuService;
         }
 
         public async Task SwitchAsync(NetworkStream stream, Packet packet)
@@ -25,6 +27,14 @@ namespace Server.Network
                     break;
                 case MessageType.C2S_RegisterRequest:
                     await _authService.RegisterAsync(stream, packet);
+                    break;
+
+                case MessageType.C2S_GetMenuRequest:
+                    await _menuService.GetMenuAsync(stream, packet);
+                    break;
+
+                case MessageType.C2S_GetOrdersRequest:
+                    await _menuService.GetOrdersAsync(stream, packet);
                     break;
 
                 case MessageType.C2S_CreateOrderRequest:
