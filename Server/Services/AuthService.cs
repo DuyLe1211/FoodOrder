@@ -31,24 +31,23 @@ namespace Server.Services
             return CryptographicOperations.FixedTimeEquals(pastHash, newHash);
         }
 
-        public async Task<bool> LogInAsync(NetworkStream stream, Packet packet)
+        public async Task LogInAsync(NetworkStream stream, Packet packet)
         {
-            if (packet.BodyBytes == null) return false;
+            if (packet.BodyBytes == null) return;
 
             var payload = Packet.Unpack<LogInRequestPayload>(packet.BodyBytes);
 
-            if (payload == null) return false;
+            if (payload == null) return;
 
             var userRepo = new UserRepository();
             User? user = await userRepo.GetByPhoneNumber(payload.PhoneNumber);
 
-            if (user == null) return false; // phai return cai response ve cho user nua, nho fix
-
             var responsePayload = new LogInResponsePayload();
 
-            if (!Check(payload.Password, user.Salt, user.PasswordHashed))
+            if (user == null || !Check(payload.Password, user.Salt, user.PasswordHashed))
             {
-                responsePayload.Message = "Sai Mat Khau";
+                responsePayload.Success = false;
+                responsePayload.Message = "Số điện thoại đăng nhập hoặc mật khẩu không đúng!";
             } 
             else
             {
@@ -58,7 +57,7 @@ namespace Server.Services
 
             var response = Packet.Pack<LogInResponsePayload>(MessageType.S2C_LoginResponse, responsePayload);
 
-            return await PacketStream.WriteAsync(stream, response);
+            await PacketStream.WriteAsync(stream, response);
         }
 
         public async Task<bool> RegisterAsync(NetworkStream stream, Packet packet)
