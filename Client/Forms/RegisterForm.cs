@@ -55,46 +55,66 @@ namespace Client.Forms
         {
             if (txtPhoneNumber.Text.Trim().Length == 0)
             {
+                txtPhoneNumber.InnerTextBox.Focus();
+                lblPhoneNumberError.Text = "SĐT không được để trống!";
                 return false;
             }
             else if (!IsValidPhoneNumber(txtPhoneNumber.Text.Trim()))
             {
+                txtPhoneNumber.InnerTextBox.Focus();
+                lblPhoneNumberError.Text = "SĐT phải có đúng 10 kí tự số và bắt đầu bằng số 0!";
                 return false;
             }
 
             if (txtPassword.Text.Trim().Length == 0)
             {
+                txtPassword.InnerTextBox.Focus();
+                lblPasswordError.Text = "Mật khẩu không được để trống!";
                 return false;
             }
             else if (!IsValidPassword(txtPassword.Text.Trim()))
             {
+                txtPassword.InnerTextBox.Focus();
+                lblPasswordError.Text = "Mật khẩu phải có it nhất 8 kí tự và phải có it nhất 1 chữ thướng, 1 chữ hoa, 1 chữ số và 1 kí tự đặc biệt!";
                 return false;
             }
 
             if (txtConfirmPassword.Text.Trim().Length == 0)
             {
+                txtConfirmPassword.InnerTextBox.Focus();
+                lblConfirmPasswordError.Text = "Xác nhận mật khẩu không được để trống!";
                 return false;
             }
             else if (txtPassword.Text != txtConfirmPassword.Text)
             {
+                txtConfirmPassword.InnerTextBox.Focus();
+                lblConfirmPasswordError.Text = "Xác nhận mật khẩu không khớp!";
                 return false;
             }
 
             if (txtName.Text.Trim().Length == 0)
             {
+                txtName.InnerTextBox.Focus();
+                lblNameError.Text = "Họ và tên không được để trống!";
                 return false;
             }
             else if (!IsValidName(txtName.Text.Trim()))
             {
+                txtName.InnerTextBox.Focus();
+                lblNameError.Text = "Họ tên chỉ được chứa chữ cái và khoảng trắng!";
                 return false;
             }
 
             if (txtEmail.Text.Trim().Length == 0)
             {
+                txtEmail.InnerTextBox.Focus();
+                lblEmailError.Text = "Email không được để trống!";
                 return false;
             }
             else if (!IsValidEmail(txtEmail.Text.Trim()))
             {
+                txtEmail.InnerTextBox.Focus();
+                lblEmailError.Text = "Email không hợp lệ, ví dụ: ten@mien.com!";
                 return false;
             }
 
@@ -108,6 +128,12 @@ namespace Client.Forms
             txtConfirmPassword.Enabled = false;
             txtName.Enabled = false;
             txtEmail.Enabled = false;
+
+            lblPhoneNumberError.Text = "";
+            lblPasswordError.Text = "";
+            lblConfirmPasswordError.Text = "";
+            lblNameError.Text = "";
+            lblEmailError.Text = "";
 
             if (ValidateInput())
             {
@@ -139,6 +165,18 @@ namespace Client.Forms
             var logInForm = new LogInForm(_clientSocket, _auth_service);
             logInForm.Show();
             Hide();
+        }
+
+        private void btnTogglePassword_Click(object sender, EventArgs e)
+        {
+            txtPassword.IsPassword = !txtPassword.IsPassword;
+            btnTogglePassword.Text = txtPassword.IsPassword ? "Hiện" : "Ẩn";
+        }
+
+        private void btnToggleConfirmPassword_Click(object sender, EventArgs e)
+        {
+            txtConfirmPassword.IsPassword = !txtConfirmPassword.IsPassword;
+            btnToggleConfirmPassword.Text = txtConfirmPassword.IsPassword ? "Hiện" : "Ẩn";
         }
     }
 }
