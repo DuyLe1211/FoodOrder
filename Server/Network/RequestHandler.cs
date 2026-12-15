@@ -10,6 +10,7 @@ namespace Server.Network
         private AuthService _authService;
         private OrderService _orderService;
         private MenuService _menuService;
+        private readonly PasswordResetService _passwordResetService = new();
 
         public RequestHandler(AuthService authService, OrderService orderService, MenuService menuService)
         {
@@ -30,7 +31,13 @@ namespace Server.Network
                     case MessageType.C2S_RegisterRequest:
                         await _authService.RegisterAsync(stream, packet);
                         break;
+                    case MessageType.C2S_ForgotPasswordRequest:
+                        await _passwordResetService.HandleForgotPasswordAsync(stream, packet);
+                        break;
 
+                    case MessageType.C2S_ResetPasswordRequest:
+                        await _passwordResetService.HandleResetPasswordAsync(stream, packet);
+                        break;
                     case MessageType.C2S_GetMenuRequest:
                         await _menuService.GetMenuAsync(stream, packet);
                         break;
