@@ -13,6 +13,9 @@ namespace Client.Network
     {
         public event Action? MenuUpdated;
         public event Action? OrderUpdated;
+
+        /// Bắn ra khi kết nối tới server bị mất ngoài ý muốn. Chạy trên luồng nền: Form phải BeginInvoke.
+        public event Action? ConnectionLost;
         public ConcurrentDictionary<MessageType, TaskCompletionSource<Packet>> Pending;
         private string _ip;
         private int _port;
@@ -41,8 +44,9 @@ namespace Client.Network
                 {
                     _client = new TcpClient();
                     await _client.ConnectAsync(_ip, _port);
-                    _stream = _client.GetStream();
-                    _ = Task.Run(() => ReceiveLoopAsync());
+                    var stream = _client.GetStream();
+                    _stream = stream;
+                    _ = Task.Run(() => ReceiveLoopAsync(stream));
                     return;
                 }
                 catch
@@ -53,22 +57,44 @@ namespace Client.Network
             }
         }
 
-        public async Task ReceiveLoopAsync()
+        private async Task ReceiveLoopAsync(NetworkStream stream)
         {
-            while (true)
+            try
             {
-                if (_stream == null) break;
-                var packet = await PacketStream.ReadPacketAsync(_stream);
-                if (packet.Type == MessageType.ERR_ConnectionClosed) break;
-
-                if ((int)packet.Type > 8000 && (int)packet.Type < 9000)
+                while (true)
                 {
-                    HandleEventFromServer(packet.Type);
-                }
+                    var packet = await PacketStream.ReadPacketAsync(stream);
+                    if (packet.Type == MessageType.ERR_ConnectionClosed) break;
 
-                if (Pending.TryRemove(packet.Type, out var box)) box.TrySetResult(packet);
+                    if ((int)packet.Type > 8000 && (int)packet.Type < 9000)
+                    {
+                        // Lỗi trong handler của Form không được làm chết vòng nhận
+                        try { HandleEventFromServer(packet.Type); }
+                        catch (Exception ex) { Debug.WriteLine($"[ClientSocket] Handler {packet.Type} lỗi: {ex}"); }
+                        continue;
+                    }
+
+                    if (Pending.TryRemove(packet.Type, out var box)) box.TrySetResult(packet);
+                }
             }
+            catch (Exception ex)
+            {
+                // IOException khi server bị tắt đột ngột / mất mạng
+                Debug.WriteLine(ex.Message);
+            }
+
+            // Stream này đã bị đóng chủ động, hoặc đã có kết nối mới: không làm gì thêm
+            if (!ReferenceEquals(_stream, stream)) return;
+
             Disconnect();
+
+            // Trả kết quả ngay cho các yêu cầu đang chờ (BodyBytes null => service trả null)
+            foreach (var key in Pending.Keys)
+                if (Pending.TryRemove(key, out var tcs))
+                    tcs.TrySetResult(new Packet(MessageType.ERR_ConnectionClosed));
+
+            try { ConnectionLost?.Invoke(); }
+            catch (Exception ex) { Debug.WriteLine(ex); }
         }
 
         private void HandleEventFromServer(MessageType eventType)

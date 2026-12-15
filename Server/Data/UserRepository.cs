@@ -13,34 +13,27 @@ namespace Server.Data
     {
         public async Task<User?> GetByPhoneNumber(string phoneNumber)
         {
-            try
+            Debug.WriteLine(phoneNumber);
+            using var connection = DbConnectionFactory.GetConnection();
+            await connection.OpenAsync();
+
+            using var command = new SqlCommand("SELECT Id, Name, Email, PasswordHashed, Salt, Role FROM Users WHERE PhoneNumber = @phoneNumber", connection);
+
+            command.Parameters.AddWithValue("@phoneNumber", phoneNumber);
+
+            using var reader = await command.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync()) return new User
             {
-                Debug.WriteLine(phoneNumber);
-                using var connection = DbConnectionFactory.GetConnection();
-                await connection.OpenAsync();
+                Id = reader.GetGuid(0),
+                Name = reader.GetString(1),
+                Email = reader.GetString(2),
+                PasswordHashed = reader.GetString(3),
+                Salt = reader.GetString(4),
+                Role = reader.GetInt32(5)
+            };
 
-                using var command = new SqlCommand("SELECT Id, Name, Email, PasswordHashed, Salt, Role FROM Users WHERE PhoneNumber = @phoneNumber", connection);
-
-                command.Parameters.AddWithValue("@phoneNumber", phoneNumber);
-
-                using var reader = await command.ExecuteReaderAsync();
-
-                if (await reader.ReadAsync()) return new User
-                {
-                    Id = reader.GetGuid(0),
-                    Name = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    PasswordHashed = reader.GetString(3),
-                    Salt = reader.GetString(4),
-                    Role = reader.GetInt32(5)
-                };
-
-                return null;
-            }
-            catch
-            {
-                return null;
-            }
+            return null;
         }
 
         public async Task<bool> InsertNewCustomer(string phoneNumber, string passwordHashed, string salt, string name, string email)

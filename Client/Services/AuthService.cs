@@ -83,7 +83,7 @@ namespace Client.Services
             }
             finally
             {
-                clientSocket.Pending.TryRemove(MessageType.S2C_LoginResponse, out _);
+                clientSocket.Pending.TryRemove(MessageType.S2C_RegisterResponse, out _);
             }
 
             if (packet.BodyBytes == null) return false;

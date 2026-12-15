@@ -23,9 +23,8 @@ namespace Client
             if (stream != null)
             {
                 var response = await _authService.LogInAsync(_clientSocket, txtPhoneNumber.Text, txtPassword.Text);
-                if (response != null && response.User != null)
+                if (response != null && response.Success && response.User != null)
                 {
-                    Debug.WriteLine(response.User.Role.ToString());
                     switch (response.User.Role)
                     {
                         case 0:
@@ -40,9 +39,13 @@ namespace Client
                             break;
                     }
                 }
+                else if (response == null)
+                {
+                    MessageBox.Show("Không nhận được phản hồi từ server");
+                }
                 else
                 {
-                    MessageBox.Show("Đăng nhập thất bại! Vui lòng kiểm tra lại số điện thoại hoặc mật khẩu.");
+                    MessageBox.Show(response.Message);
                 }
             }
         }

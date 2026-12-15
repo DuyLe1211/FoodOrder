@@ -54,11 +54,21 @@ namespace Client.Forms
         }
         private void OnMenuUpdated()
         {
+            if (IsDisposed || !IsHandleCreated) return;
             BeginInvoke(async () => await LoadMenuAsync());
         }
         private void OnOrderUpdated()
         {
+            if (IsDisposed || !IsHandleCreated) return;
             BeginInvoke(async () => await LoadOrdersAsync());
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            // Hủy đăng ký để ClientSocket không gọi vào form đã đóng (đăng xuất)
+            _clientSocket.MenuUpdated -= OnMenuUpdated;
+            _clientSocket.OrderUpdated -= OnOrderUpdated;
+            base.OnFormClosed(e);
         }
 
         private async Task LoadMenuAsync()
