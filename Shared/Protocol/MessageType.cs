@@ -6,12 +6,18 @@ namespace Shared.Protocol
 {
     public enum MessageType : short
     {
+        // Authentication
         EVT_MenuUpdated = 8001,
         EVT_OrderUpdated = 8002,
         C2S_LoginRequest = 1001,
         C2S_RegisterRequest = 1002,
         S2C_LoginResponse = 2001,
         S2C_RegisterResponse = 2002,
+        // Forgot Password
+        C2S_ForgotPasswordRequest = 1003,
+        C2S_ResetPasswordRequest = 1004,
+        S2C_ForgotPasswordResponse = 2003,
+        S2C_ResetPasswordResponse = 2004,
 
         // Menu----------------------------------------
         C2S_GetMenuRequest = 1101,
