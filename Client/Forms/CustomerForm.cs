@@ -157,7 +157,7 @@ namespace Client.Forms
 
         private void OpenCart_Click(object? sender, EventArgs e)
         {
-             using var cartForm = new CartForm(_cartService, _orderService, _currentUser.Id);
+            using var cartForm = new CartForm(_cartService, _orderService, _currentUser.Id);
             cartForm.ShowDialog();
             UpdateCartBadge();
             _ = LoadOrdersAsync();
@@ -193,6 +193,20 @@ namespace Client.Forms
             loginForm.Show();
 
             Close();
+        }
+
+        private void picboxUser_Click(object sender, EventArgs e)
+        {
+            Hide();
+            try
+            {
+                using var infoForm = new CustomerInfoForm(_clientSocket, _currentUser);
+                infoForm.ShowDialog(this);
+            }
+            finally
+            {
+                if (!IsDisposed) Show();
+            }
         }
     }
 }
