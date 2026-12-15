@@ -56,6 +56,21 @@ namespace Shared.DTOs.Admin
         public Guid Id { get; set; }
     }
 
+    public class AdminCustomerDto
+    {
+        public Guid Id { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class GetAdminCustomersResponsePayload
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public List<AdminCustomerDto> Customers { get; set; } = new();
+    }
+
     public class AdminActionResponsePayload
     {
         public bool Success { get; set; }
