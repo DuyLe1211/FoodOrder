@@ -25,6 +25,7 @@ namespace Shared.DTOs.Admin
         public Guid OrderId { get; set; }
         public int CurrentStatus { get; set; }
         public int NewStatus { get; set; }
+        public string? AdminNote { get; set; }
     }
 
     public class AdminProductDto
