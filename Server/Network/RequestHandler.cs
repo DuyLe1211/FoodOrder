@@ -9,6 +9,7 @@ namespace Server.Network
     {
         private AuthService _authService;
         private OrderService _orderService;
+        private readonly PasswordResetService _passwordResetService = new();
 
         public RequestHandler(AuthService authService, OrderService orderService)
         {
@@ -52,6 +53,12 @@ namespace Server.Network
                     break;
                 case MessageType.C2S_DeleteProductRequest:
                     await _orderService.HandleDeleteProductAsync(stream, packet);
+                    break;
+                case MessageType.C2S_ForgotPasswordRequest:
+                    await _passwordResetService.HandleForgotPasswordAsync(stream, packet);
+                    break;
+                case MessageType.C2S_ResetPasswordRequest:
+                    await _passwordResetService.HandleResetPasswordAsync(stream, packet);
                     break;
             }
         }

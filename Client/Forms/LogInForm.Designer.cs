@@ -33,6 +33,7 @@
             btnLogIn = new Button();
             lblPhoneNumber = new Label();
             lblPassword = new Label();
+            linkLabel1 = new LinkLabel();
             SuspendLayout();
             // 
             // txtPhoneNumber
@@ -81,11 +82,24 @@
             lblPassword.TabIndex = 4;
             lblPassword.Text = "Mật Khẩu:";
             // 
+            // linkLabel1
+            // 
+            linkLabel1.AutoSize = true;
+            linkLabel1.Location = new Point(259, 209);
+            linkLabel1.Name = "linkLabel1";
+            linkLabel1.Size = new Size(116, 20);
+            linkLabel1.TabIndex = 5;
+            linkLabel1.TabStop = true;
+            linkLabel1.Text = "Quên mật khẩu?";
+            linkLabel1.LinkClicked += linkLabel1_LinkClicked;
+            // 
             // LogInForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            AutoSize = true;
             ClientSize = new Size(554, 273);
+            Controls.Add(linkLabel1);
             Controls.Add(lblPassword);
             Controls.Add(lblPhoneNumber);
             Controls.Add(btnLogIn);
@@ -104,5 +118,6 @@
         private Button btnLogIn;
         private Label lblPhoneNumber;
         private Label lblPassword;
+        private LinkLabel linkLabel1;
     }
 }

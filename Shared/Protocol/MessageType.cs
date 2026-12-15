@@ -43,5 +43,9 @@ namespace Shared.Protocol
         S2C_UpdateProductResponse = 2605,
         C2S_DeleteProductRequest = 1606,
         S2C_DeleteProductResponse = 2606,
+        C2S_ForgotPasswordRequest = 1003,
+        C2S_ResetPasswordRequest = 1004,
+        S2C_ForgotPasswordResponse = 2003,
+        S2C_ResetPasswordResponse = 2004,
     }
 }
