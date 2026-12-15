@@ -34,7 +34,7 @@ namespace Client
                             Hide();
                             break;
                         case 1:
-                            var customerForm = new CustomerForm(_clientSocket);
+                            var customerForm = new CustomerForm(_clientSocket, response.User);
                             customerForm.Show();
                             Hide();
                             break;
@@ -45,6 +45,19 @@ namespace Client
                     MessageBox.Show("Đăng nhập thất bại! Vui lòng kiểm tra lại số điện thoại hoặc mật khẩu.");
                 }
             }
+        }
+
+        private void btnTogglePassword_Click(object sender, EventArgs e)
+        {
+            txtPassword.IsPassword = !txtPassword.IsPassword;
+            btnTogglePassword.Text = txtPassword.IsPassword ? "Hiện" : "Ẩn";
+        }
+
+        private void llbRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            var registerForm = new RegisterForm(_clientSocket, _authService);
+            registerForm.Show();
+            Hide();
         }
     }
 }
