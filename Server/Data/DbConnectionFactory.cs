@@ -7,7 +7,7 @@ namespace Server.Data
 {
     public static class DbConnectionFactory
     {
-        private static readonly string _connectionString = @"Server=localhost\SQL2025DEV;Database=FoodOrderDb;Trusted_Connection=True;TrustServerCertificate=True;";
+        private static readonly string _connectionString = @"Server=localhost\SQL2025DEV;Database=FoodOrderDb;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=5;Command Timeout=8";
         public static SqlConnection GetConnection()
         {
             return new SqlConnection(_connectionString);

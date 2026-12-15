@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Runtime.InteropServices.Marshalling;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using Shared.DTOs.Admin;
@@ -224,6 +225,39 @@ namespace Server.Data
 
             int rowsAffected = await command.ExecuteNonQueryAsync();
             return rowsAffected > 0;
+        }
+
+        public async Task<List<OrderSummaryDto>> GetOrdersAsync(Guid? userId)
+        {
+            if (userId == null)
+            {
+                return new List<OrderSummaryDto>();
+            }
+
+            using var conn = DbConnectionFactory.GetConnection();
+            await conn.OpenAsync();
+
+            string query = "SELECT Id, CreatedAt, TotalPrice, Status FROM Orders WHERE UserId = @UserId";
+            using var command = new SqlCommand(query, conn);
+            command.Parameters.AddWithValue("@UserId", userId);
+
+            using var reader = await command.ExecuteReaderAsync();
+
+            var orders = new List<OrderSummaryDto>();
+
+            while (await reader.ReadAsync())
+            {
+                var order = new OrderSummaryDto();
+
+                order.Id = reader.GetGuid(0);
+                order.CreatedAt = reader.GetDateTime(1);
+                order.TotalAmount = reader.GetDecimal(2);
+                order.Status = (OrderStatus)reader.GetInt32(3);
+
+                orders.Add(order);
+            }
+
+            return orders;
         }
     }
 }
