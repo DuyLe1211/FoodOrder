@@ -65,8 +65,11 @@ namespace Server.Network
                     case MessageType.C2S_DeleteProductRequest:
                         await _orderService.HandleDeleteProductAsync(stream, packet);
                         break;
+                    case MessageType.C2S_GetAdminCustomersRequest:
+                        await _orderService.HandleGetAdminCustomersAsync(stream);
+                        break;
                 }
-            } 
+            }
             catch (Microsoft.Data.SqlClient.SqlException ex)
             {
                 var responseType = (MessageType)((short)packet.Type + 1000);
